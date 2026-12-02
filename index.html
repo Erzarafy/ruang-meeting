@@ -211,7 +211,7 @@ textarea{resize:vertical}
           <input type="text" id="questionInput" placeholder="Ketik pertanyaan, sebut namanya: Budi, ... atau Agent 2, ..." aria-label="Ketik pertanyaan">
           <button class="btn btn-dark" id="askBtn">Tanya</button>
         </div>
-        <p style="font-size:12.5px;opacity:.75;margin:10px 0 0">Meeting selalu dimulai dari Erza. Budi dan Agent 2 hanya merespons setelah kamu bertanya: sebut nama di pertanyaanmu (misalnya "Budi, ..." atau "Agent 2, ...") supaya yang kamu panggil yang menjawab; tanpa nama, pertanyaan terbuka untuk keduanya. Jawaban mereka masuk lewat Mode Live (Supabase), jadi aktifkan Mode Live dulu sebelum bertanya.</p>
+        <p style="font-size:12.5px;opacity:.75;margin:10px 0 0">Meeting selalu dimulai dari Erza. Budi dan Agent 2 hanya merespons setelah kamu bertanya: sebut nama di pertanyaanmu (misalnya "Budi, ..." atau "Agent 2, ...") supaya yang kamu panggil yang menjawab; tanpa nama, pertanyaan terbuka untuk keduanya. Jawaban mereka masuk lewat Mode Live (Supabase), jadi aktifkan Mode Live dulu sebelum bertanya. Mikrofon tidak berhenti sendiri: setelah kamu klik Mulai Bicara, ia terus mendengarkan melewati jeda dan hening sampai kamu klik Berhenti Bicara, dan seluruh ucapanmu selama itu terkirim sebagai satu pertanyaan utuh.</p>
         <div class="live-box" id="liveBox">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
             <strong>Mode Live: Budi dan Agent 2</strong>
@@ -315,7 +315,7 @@ var members = {
 var state = {
   user:null, meetingId:null, meetingActive:false, startedAt:null,
   transcript:[], actionItems:[], speakingId:null, localStream:null,
-  recognition:null, isListening:false, speechQueueRunning:false, ended:false,
+  recognition:null, isListening:false, wantListening:false, speechBuffer:"", recFailStreak:0, speechQueueRunning:false, ended:false,
   liveMode:false, liveWaiting:false, liveContinueRequested:false,
   livePendingQuestion:null, liveTimeoutResolve:null, liveQuestionAt:null,
   liveSeenIds:{}, livePollTimer:null, livePollBusy:false, liveSpeakChain:null
@@ -891,42 +891,116 @@ $("discussBtn").addEventListener("click", async function(){
 $("discussTopic").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("discussBtn").click(); } });
 $("questionInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("askBtn").click(); } });
 
-/* Bicara - SpeechRecognition */
+/* Bicara - SpeechRecognition: terus mendengarkan sampai Erza klik Berhenti Bicara */
+function resetMicUI(){
+  state.isListening=false;
+  $("speakBtn").textContent="Mulai Bicara";
+  $("erzaMic").textContent="Mic mati";
+}
+function startRecognition(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR || !state.wantListening) return;
+  try{
+    var rec=new SR(); state.recognition=rec;
+    rec.lang="id-ID"; rec.interimResults=true; rec.continuous=true;
+    rec.onstart=function(){
+      state.isListening=true;
+      $("speakBtn").textContent="Berhenti Bicara";
+      $("erzaMic").textContent="Mic aktif";
+      $("speakingStatus").textContent="Mendengarkan Erza... Mikrofon tidak berhenti sendiri: teruskan bicaramu walau ada jeda, lalu klik Berhenti Bicara kalau sudah selesai.";
+    };
+    rec.onresult=function(ev){
+      /* Abaikan tangkapan saat halaman sedang membacakan jawaban agen, supaya suara TTS tidak ikut tertulis sebagai ucapan Erza */
+      if(window.speechSynthesis && window.speechSynthesis.speaking) return;
+      state.recFailStreak=0;
+      var interim="";
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        var t=ev.results[i][0].transcript;
+        if(ev.results[i].isFinal){
+          var clean=(t||"").trim();
+          if(clean){ state.speechBuffer=(state.speechBuffer ? state.speechBuffer+" " : "")+clean; }
+        } else { interim+=t; }
+      }
+      var shown=(state.speechBuffer+(interim ? " "+interim : "")).trim();
+      $("speakingStatus").textContent = shown ? ("Mendengarkan (klik Berhenti Bicara untuk mengirim): "+shown) : "Mendengarkan Erza... silakan bicara sekarang dalam bahasa Indonesia.";
+    };
+    rec.onerror=function(ev){
+      if(ev.error==="aborted"){ return; } /* berhenti karena klik Erza sendiri */
+      if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){
+        state.wantListening=false; resetMicUI();
+        showAlert("deviceAlert","err","Izin mikrofon ditolak. Chrome tidak mengizinkan halaman ini memakai mikrofon. Klik ikon pengatur situs di sebelah kiri alamat web, ubah Mikrofon menjadi Izinkan, muat ulang halaman, lalu klik Mulai Bicara lagi.");
+        return;
+      }
+      if(ev.error==="audio-capture"){
+        state.wantListening=false; resetMicUI();
+        showAlert("deviceAlert","err","Mikrofon tidak ditemukan atau tidak bisa ditangkap. Tidak ada perangkat mic yang tersedia, atau mic sedang dipakai aplikasi lain. Periksa perangkat mic kamu lalu coba lagi.");
+        return;
+      }
+      if(ev.error==="language-not-supported"){
+        state.wantListening=false; resetMicUI();
+        showAlert("deviceAlert","err","Bahasa Indonesia tidak didukung pengenalan suara di browser ini. Kamu tetap bisa mengetik pertanyaan di kolom pertanyaan.");
+        return;
+      }
+      /* no-speech dan network bersifat sementara: jangan matikan mikrofon, onend akan menyambung ulang selama Erza belum klik berhenti */
+      if(ev.error==="network"){
+        $("speakingStatus").textContent="Pengenalan suara tersendat jaringan, menyambung ulang otomatis... Ucapanmu yang sudah tertangkap tidak hilang.";
+      }
+    };
+    rec.onend=function(){
+      state.isListening=false;
+      if(!state.wantListening) return; /* Erza sudah klik berhenti */
+      state.recFailStreak++;
+      if(state.recFailStreak>10){
+        state.wantListening=false; resetMicUI();
+        var leftover=(state.speechBuffer||"").trim();
+        state.speechBuffer="";
+        if(leftover){
+          showAlert("deviceAlert","warn","Pengenalan suara berulang kali terputus, jadi mikrofon dihentikan. Ucapanmu yang sudah tertangkap tetap dikirim sebagai pertanyaan supaya tidak hilang.");
+          $("speakingStatus").textContent="Mikrofon berhenti setelah berulang kali terputus. Ucapan yang sudah tertangkap dikirim sebagai pertanyaan.";
+          handleQuestion(leftover,"suara");
+        } else {
+          showAlert("deviceAlert","err","Pengenalan suara berulang kali terputus tanpa menangkap ucapan, jadi mikrofon dihentikan. Klik Mulai Bicara untuk mencoba lagi, atau ketik pertanyaanmu di kolom pertanyaan.");
+          $("speakingStatus").textContent="Mikrofon berhenti setelah berulang kali terputus. Klik Mulai Bicara untuk mencoba lagi.";
+        }
+        return;
+      }
+      /* Chrome menghentikan sesi pengenalan secara berkala; sambung ulang supaya Erza tidak terputus di tengah bicara */
+      setTimeout(function(){ if(state.wantListening && !state.isListening){ startRecognition(); } }, 250);
+    };
+    rec.start();
+  }catch(e){
+    if(state.wantListening){
+      state.wantListening=false; resetMicUI();
+      showAlert("deviceAlert","err","Mikrofon belum bisa dimulai: "+e.message+". Coba buka halaman ini sebagai tab Chrome biasa.");
+    }
+  }
+}
 $("speakBtn").addEventListener("click", function(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(state.wantListening){
+    /* Klik Berhenti Bicara: satu-satunya cara mikrofon berhenti. Seluruh ucapan yang tertangkap terkirim sebagai satu pertanyaan. */
+    state.wantListening=false;
+    if(state.recognition){ try{ state.recognition.stop(); }catch(e){} }
+    resetMicUI();
+    var text=(state.speechBuffer||"").trim();
+    state.speechBuffer="";
+    if(text){
+      $("speakingStatus").textContent="Mikrofon berhenti atas perintahmu. Mengirim pertanyaanmu...";
+      handleQuestion(text,"suara");
+    } else {
+      $("speakingStatus").textContent="Mikrofon berhenti atas perintahmu. Tidak ada ucapan yang tertangkap, jadi tidak ada yang dikirim.";
+    }
+    return;
+  }
   showAlert("deviceAlert","","");
   if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} setSpeaking(null); }
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){
     showAlert("deviceAlert","err","API pengenalan suara tidak tersedia di browser ini. SpeechRecognition hanya tersedia di Chrome. Kamu tetap bisa mengetik pertanyaan di kolom pertanyaan."); return;
   }
-  if(state.isListening && state.recognition){ try{ state.recognition.stop(); }catch(e){} return; }
-  try{
-    var rec=new SR(); state.recognition=rec;
-    rec.lang="id-ID"; rec.interimResults=true; rec.continuous=false;
-    rec.onstart=function(){ state.isListening=true; $("speakBtn").textContent="Berhenti / Mendengarkan..."; $("erzaMic").textContent="Mic aktif"; $("speakingStatus").textContent="Mendengarkan Erza... silakan bicara sekarang dalam bahasa Indonesia."; };
-    rec.onresult=function(ev){
-      var interim="", finalText="";
-      for(var i=ev.resultIndex;i<ev.results.length;i++){
-        if(ev.results[i].isFinal){ finalText+=ev.results[i][0].transcript; } else { interim+=ev.results[i][0].transcript; }
-      }
-      if(interim){ $("speakingStatus").textContent="Mendengarkan: "+interim; }
-      if(finalText){ handleQuestion(finalText,"suara"); }
-    };
-    rec.onerror=function(ev){
-      state.isListening=false; $("speakBtn").textContent="Mulai Bicara"; $("erzaMic").textContent="Mic mati";
-      var msg="";
-      if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){ msg="Izin mikrofon ditolak. Chrome tidak mengizinkan halaman ini memakai mikrofon. Klik ikon pengatur situs di sebelah kiri alamat web, ubah Mikrofon menjadi Izinkan, muat ulang halaman, lalu klik Mulai Bicara lagi."; }
-      else if(ev.error==="audio-capture"){ msg="Mikrofon tidak ditemukan atau tidak bisa ditangkap. Tidak ada perangkat mic yang tersedia, atau mic sedang dipakai aplikasi lain. Periksa perangkat mic kamu lalu coba lagi."; }
-      else if(ev.error==="network"){ msg="Pengenalan suara gagal karena jaringan. Layanan suara Chrome butuh koneksi internet. Periksa koneksi lalu coba lagi, atau ketik pertanyaanmu."; }
-      else if(ev.error==="no-speech"){ msg="Tidak ada suara yang terdengar. Klik Mulai Bicara lagi dan bicara lebih dekat ke mikrofon."; }
-      else { msg="Pengenalan suara gagal: "+ev.error+". Kamu tetap bisa mengetik pertanyaan di kolom pertanyaan."; }
-      if(ev.error!=="aborted"){ showAlert("deviceAlert","err",msg); }
-    };
-    rec.onend=function(){ state.isListening=false; $("speakBtn").textContent="Mulai Bicara"; $("erzaMic").textContent="Mic mati"; };
-    rec.start();
-  }catch(e){
-    showAlert("deviceAlert","err","Mikrofon belum bisa dimulai: "+e.message+". Coba buka halaman ini sebagai tab Chrome biasa.");
-  }
+  state.speechBuffer="";
+  state.recFailStreak=0;
+  state.wantListening=true;
+  startRecognition();
 });
 
 /* Action items */
@@ -986,6 +1060,9 @@ function buildMinutes(){
 $("endBtn").addEventListener("click", async function(){
   if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
   state.liveWaiting=false; state.liveContinueRequested=true;
+  state.wantListening=false; state.speechBuffer="";
+  if(state.recognition){ try{ state.recognition.stop(); }catch(e){} }
+  resetMicUI();
   if(state.liveTimeoutResolve){ var rr=state.liveTimeoutResolve; state.liveTimeoutResolve=null; rr("skip"); }
   state.liveMode=false;
   stopLivePolling();
