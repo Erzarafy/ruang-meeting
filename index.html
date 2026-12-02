@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Ruang Meeting Mandiri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#f4f5f1; --surface:#ffffff; --surface2:#eef1ec; --ink:#18211c; --muted:#5b6b62; --line:#dde3dc;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e0f2ef;
+  --warn-bg:#fff7e6; --warn-ink:#7a4a00; --warn-line:#f0d48a;
+  --err-bg:#fef2f2; --err-ink:#7f1d1d; --err-line:#fecaca;
+  --ok-bg:#ecfdf5; --ok-ink:#065f46; --ok-line:#a7f3d0;
+  --video-bg:#111a17; --video-tile:#1d2a25; --video-ink:#eef4f1;
+  --shadow:0 10px 30px rgba(20,35,28,.08);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1411; --surface:#171f1b; --surface2:#1e2924;
+    --ink:#e9efec; --muted:#9db0a5; --line:#2a3a32;
+    --accent:#2dd4bf; --accent-ink:#06201c; --accent-soft:#12332e;
+    --warn-bg:#2a2110; --warn-ink:#fcd34d; --warn-line:#6b5416;
+    --err-bg:#2d1616; --err-ink:#fca5a5; --err-line:#6b2323;
+    --ok-bg:#0f2a22; --ok-ink:#6ee7b7; --ok-line:#1f5c48;
+    --video-bg:#0a0f0d; --video-tile:#16211d; --video-ink:#eef4f1;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+button,input,select,textarea{font:inherit}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:40px}
+a{color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 48px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.top h1{font-family:"Fraunces",serif;font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:800}
+.top p{margin:8px 0 0;color:var(--muted);max-width:680px;font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#94a39a;flex:none}
+.dot.on{background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.18)}
+.dot.err{background:#ef4444}
+.grid-main{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+@media(max-width:960px){.grid-main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-pad{padding:18px}
+.card h2{margin:0 0 6px;font-size:17px}
+.card h3{margin:18px 0 8px;font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.card p.small{color:var(--muted);font-size:13.5px;margin:4px 0 0}
+.syncbar{padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.syncbar strong{font-size:14px}
+.sync-msg{font-size:13.5px;color:var(--muted)}
+.sync-msg.err{color:var(--err-ink)}
+.pill{display:inline-flex;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--surface2)}
+.pill.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;margin-top:12px}
+@media(max-width:700px){.auth-grid{grid-template-columns:1fr}}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+input[type="email"],input[type="password"],input[type="text"],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+textarea{resize:vertical}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn:hover{filter:brightness(.98)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn-dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn-danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{min-height:40px;padding:8px 14px;font-size:14px}
+.video-shell{background:var(--video-bg);border-radius:20px;padding:14px;color:var(--video-ink)}
+.video-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.video-head strong{font-size:14px;letter-spacing:.02em}
+.live{display:inline-flex;gap:7px;align-items:center;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.live i{width:8px;height:8px;border-radius:50%;background:#64748b;display:block}
+.live.on i{background:#f87171;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(248,113,113,.5)}100%{box-shadow:0 0 0 7px rgba(248,113,113,0)}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{position:relative;background:var(--video-tile);border:2px solid transparent;border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px}
+.tile.speaking{border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.25)}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
+.tile video.on{display:block}
+.avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;margin-bottom:8px;flex:none;position:relative;z-index:1}
+.tile .name{font-weight:700;font-size:14.5px;position:relative;z-index:1}
+.tile .role{font-size:12.5px;opacity:.75;position:relative;z-index:1}
+.tile .mic{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(0,0,0,.45);z-index:2}
+.tile .camoff{position:relative;z-index:1}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.controls .btn{flex:1 1 auto}
+.statusline{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-size:14px}
+.statusline strong{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.qrow{display:flex;gap:10px;margin-top:12px}
+.qrow input{flex:1}
+@media(max-width:560px){.qrow{flex-direction:column}.qrow .btn{width:100%}}
+.transcript{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-top:8px;padding-right:4px}
+.msg{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
+.msg-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.msg-head strong{font-size:14px}
+.msg-head span{font-size:12px;color:var(--muted)}
+.msg p{margin:0;font-size:14.5px;white-space:pre-wrap}
+.msg.erza{border-color:var(--accent);background:var(--accent-soft)}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center;font-size:14px}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.list li{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface)}
+.list li strong{font-size:14px;display:block}
+.list li span{font-size:13px;color:var(--muted);display:block;margin-top:2px}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);margin-right:6px}
+.tag.high{background:var(--err-bg);color:var(--err-ink);border-color:var(--err-line)}
+.tag.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
+.tag.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+.agenda{list-style:decimal;padding-left:20px;margin:8px 0 0;color:var(--ink);font-size:14.5px}
+.agenda li{margin:6px 0}
+.minutes{white-space:pre-wrap;font-size:14.5px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:120px}
+.hidden{display:none !important}
+.alert{padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px;border:1px solid}
+.alert.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+.alert.err{background:var(--err-bg);color:var(--err-ink);border-color:var(--err-line)}
+.alert.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
+.form-row{display:grid;grid-template-columns:1fr 130px auto;gap:8px}
+@media(max-width:560px){.form-row{grid-template-columns:1fr}}
+.footer-note{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="kicker">Di luar frame Muse - tab Chrome biasa</div>
+      <h1>Ruang Meeting Mandiri</h1>
+      <p>Meeting dengan Budi, Sari, Dimas, Raka, dan Nadia memakai data laporan Kantor AI. Kamera dan mikrofon berjalan di halaman ini karena dibuka sebagai tab biasa, dan hasilnya disinkronkan ke Supabase sebagai jembatan ke Muse.</p>
+    </div>
+    <div class="badge"><span class="dot" id="syncDot"></span><span id="syncBadge">Sinkron: memeriksa sesi...</span></div>
+  </div>
+
+  <!-- SINKRON SUPABASE -->
+  <section class="card syncbar" aria-label="Status sinkron Supabase">
+    <div>
+      <strong id="syncTitle">Jembatan Supabase - Muse PLUS</strong>
+      <div class="sync-msg" id="syncMsg">Memeriksa sesi masuk. Meeting tetap bisa berjalan lokal walau belum masuk.</div>
+    </div>
+    <span class="pill warn" id="syncPill">Belum aktif</span>
+  </section>
+
+  <section class="card card-pad" id="authCard" style="margin-bottom:16px">
+    <h2>Masuk untuk mengaktifkan sinkron realtime</h2>
+    <p class="small">Gunakan email dan kata sandi akun Supabase Auth yang sama dengan akun MUSE+ kamu. Sesi disimpan oleh supabase-js di browser ini. Bila belum masuk, meeting tetap jalan, tetapi hanya tersimpan di halaman ini.</p>
+    <form id="loginForm" class="auth-grid">
+      <div><label for="email">Email</label><input type="email" id="email" autocomplete="email" placeholder="email@contoh.com" required></div>
+      <div><label for="password">Kata sandi</label><input type="password" id="password" autocomplete="current-password" placeholder="Kata sandi Supabase" required></div>
+      <div style="display:flex;align-items:end"><button class="btn btn-primary" type="submit" id="loginBtn" style="width:100%">Masuk</button></div>
+      <div style="display:flex;align-items:end"><button class="btn hidden" type="button" id="logoutBtn" style="width:100%">Keluar</button></div>
+    </form>
+    <div id="authAlert"></div>
+    <p class="small" style="margin-top:10px">Catatan jembatan: halaman ini menulis ke tabel <strong>public.meetings</strong> di proyek Muse PLUS. Bila tabel belum dibuat lewat SQL di dashboard Supabase, penulisan akan gagal dan pesan errornya tampil jelas di sini, tetapi meeting lokal tidak ikut gagal.</p>
+  </section>
+
+  <div class="grid-main">
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <!-- VIDEO -->
+      <section class="video-shell" aria-label="Grid video meeting">
+        <div class="video-head">
+          <strong>RUANG MEETING - 6 PESERTA</strong>
+          <span class="live" id="liveBadge"><i></i><span id="liveText">Belum mulai</span></span>
+          <span style="font-size:13px;opacity:.8" id="clock">--:--</span>
+        </div>
+        <div class="tiles" id="tiles">
+          <div class="tile" data-member="erza">
+            <video id="localVideo" autoplay playsinline muted></video>
+            <div class="avatar camoff" style="background:#334155">E</div>
+            <div class="name camoff">Erza</div><div class="role camoff">Kamu - Pemimpin meeting</div>
+            <span class="mic" id="erzaMic">Mic mati</span>
+          </div>
+          <div class="tile" data-member="budi"><div class="avatar" style="background:#0f766e">B</div><div class="name">Budi</div><div class="role">Manajer</div><span class="mic">AI</span></div>
+          <div class="tile" data-member="sari"><div class="avatar" style="background:#b45309">S</div><div class="name">Sari</div><div class="role">Sales</div><span class="mic">AI</span></div>
+          <div class="tile" data-member="dimas"><div class="avatar" style="background:#1d4ed8">D</div><div class="name">Dimas</div><div class="role">Konten</div><span class="mic">AI</span></div>
+          <div class="tile" data-member="raka"><div class="avatar" style="background:#6d28d9">R</div><div class="name">Raka</div><div class="role">Riset</div><span class="mic">AI</span></div>
+          <div class="tile" data-member="nadia"><div class="avatar" style="background:#be185d">N</div><div class="name">Nadia</div><div class="role">Admin</div><span class="mic">AI</span></div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" id="startBtn">Mulai Meeting</button>
+          <button class="btn" id="cameraBtn">Aktifkan Kamera</button>
+          <button class="btn" id="speakBtn">Mulai Bicara</button>
+          <button class="btn btn-danger" id="endBtn" disabled>Akhiri Meeting</button>
+        </div>
+        <div id="deviceAlert"></div>
+        <div class="statusline"><strong>Sedang bicara / status</strong><span id="speakingStatus">Meeting belum dimulai. Klik Mulai Meeting, Budi akan membuka dengan agenda.</span></div>
+        <div class="qrow">
+          <input type="text" id="questionInput" placeholder="Ketik pertanyaan untuk tim, contoh: bagaimana prospek Sushi NIKA?" aria-label="Ketik pertanyaan">
+          <button class="btn btn-dark" id="askBtn">Tanya Tim</button>
+        </div>
+        <p style="font-size:12.5px;opacity:.75;margin:10px 0 0">Pertanyaan dirutekan otomatis per kata kunci: prospek dan follow up ke Sari, carousel dan konten ke Dimas, KODA dan repo ke Raka, GA4 dan klip Samsung ke Nadia, sisanya dijawab Budi.</p>
+      </section>
+
+      <!-- TRANSKRIP -->
+      <section class="card card-pad">
+        <h2>Transkrip meeting</h2>
+        <p class="small">Setiap giliran bicara selesai, transkrip diperbarui di halaman ini dan, bila sudah masuk, langsung ditulis ke kolom transcript di Supabase.</p>
+        <div class="transcript" id="transcriptBox"><div class="empty">Belum ada transkrip. Transkrip akan muncul di sini setelah meeting dimulai.</div></div>
+      </section>
+
+      <!-- NOTULEN -->
+      <section class="card card-pad hidden" id="minutesCard">
+        <h2>Notulen meeting</h2>
+        <p class="small">Dibuat saat kamu klik Akhiri Meeting. Notulen ini ikut ditulis ke Supabase pada kolom minutes bersama action item dan status selesai.</p>
+        <div class="minutes" id="minutesBox" style="margin-top:12px"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+          <button class="btn btn-primary btn-sm" id="downloadBtn">Unduh Notulen (.txt)</button>
+          <button class="btn btn-sm" id="copyBtn">Salin Notulen</button>
+        </div>
+        <div id="minutesAlert"></div>
+      </section>
+    </div>
+
+    <aside style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <section class="card card-pad">
+        <h2>Agenda hari ini</h2>
+        <p class="small">Snapshot Kantor AI per 2 Des 2026. Status bisa berubah setelah tanggal snapshot, jadi anggap ini titik awal meeting, bukan data live Kantor AI.</p>
+        <ol class="agenda">
+          <li>Pembukaan dan ringkasan agenda oleh Budi</li>
+          <li>Laporan Sari: prospek per tahap dan follow up</li>
+          <li>Laporan Dimas: carousel C3 WebGampang</li>
+          <li>Laporan Raka: repo KODA dan daftar pitch</li>
+          <li>Laporan Nadia: klip Samsung, GA4, aktivitas terbaru</li>
+          <li>Tanya jawab Erza dan penguncian action item</li>
+        </ol>
+        <h3>Ringkasan snapshot</h3>
+        <ul class="list">
+          <li><strong>5 tugas masih antrian</strong><span>2 di antaranya prioritas tinggi</span></li>
+          <li><strong>Tenggat terdekat: 15 Des 2026</strong><span>Hapus klip Samsung sebelum 15 Des 2026 - Nadia, Clipping</span></li>
+        </ul>
+      </section>
+
+      <section class="card card-pad">
+        <h2>Action item</h2>
+        <p class="small">Tambahkan action item selama meeting. Daftar ini masuk ke notulen dan ke kolom action_items di Supabase saat meeting diakhiri, dan ikut diperbarui selama meeting bila sinkron aktif.</p>
+        <div style="margin-top:12px">
+          <label for="aiTask">Tugas</label>
+          <input type="text" id="aiTask" placeholder="Contoh: Follow up Toko Mas Dinar hari ini">
+          <div class="form-row" style="margin-top:8px">
+            <select id="aiOwner" aria-label="Penanggung jawab">
+              <option value="Sari">Sari</option><option value="Dimas">Dimas</option><option value="Raka">Raka</option><option value="Nadia">Nadia</option><option value="Budi">Budi</option><option value="Erza">Erza</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="addAiBtn">Tambah</button>
+          </div>
+        </div>
+        <ul class="list" id="aiList" style="margin-top:12px"><li><span>Belum ada action item tambahan. Kamu bisa menambahkannya di atas, atau action item akan diringkas dari laporan saat notulen dibuat.</span></li></ul>
+      </section>
+
+      <section class="card card-pad">
+        <h2>Data laporan tim</h2>
+        <p class="small">Hanya dari snapshot Kantor AI per 2 Des 2026 di bawah ini. Laporan anggota di meeting disusun dari data ini saja.</p>
+        <h3>Tugas antrian (5)</h3>
+        <ul class="list">
+          <li><strong>Follow up Toko Mas Dinar</strong><span><span class="tag high">Prioritas tinggi</span>Sari - WebGampang - Antrian</span></li>
+          <li><strong>Posting carousel C3 WebGampang</strong><span>Dimas - WebGampang - Antrian - Label tenggat 22 Nov 2026</span></li>
+          <li><strong>Hapus klip Samsung sebelum 15 Des 2026</strong><span><span class="tag high">Prioritas tinggi</span>Nadia - Clipping - Antrian - Tenggat 15 Des 2026</span></li>
+          <li><strong>Tandai Key event GA4 setelah data mengalir</strong><span>Nadia - WebGampang - Antrian</span></li>
+          <li><strong>Buat repo GitHub KODA Supply</strong><span>Raka - KODA - Antrian</span></li>
+        </ul>
+        <h3>Prospek</h3>
+        <ul class="list">
+          <li><strong>Tahap Balasan</strong><span>Sushi NIKA PIK, Toko Mas Dinar, Yassalam Resto, Diral Motor</span></li>
+          <li><strong>Tahap Pitch belum membalas</strong><span>5 bisnis Jogja, 5 coffee shop Solo</span></li>
+          <li><strong>Tahap Ditolak - jangan di-follow up</strong><span>Manara Bistro, Doeloerkoe Homestay</span></li>
+        </ul>
+        <h3>Aktivitas terbaru</h3>
+        <ul class="list">
+          <li><strong>GA4 WebGampang live di 42 halaman</strong><span>20 Nov 2026</span></li>
+          <li><strong>Sertifikat Google Analytics lulus 98%</strong><span>Aktivitas terbaru Kantor AI</span></li>
+          <li><strong>Notulen Meeting 2 Des 2026</strong><span>Dari Ruang Meeting di Kantor AI - tercatat dua kali</span></li>
+        </ul>
+      </section>
+
+      <section class="card card-pad">
+        <h2>Cara sinkron ke Muse</h2>
+        <p class="small">1. Masuk di halaman ini. 2. Mulai meeting, satu baris meetings dibuat di Supabase dengan status berlangsung. 3. Transkrip diperbarui tiap giliran selesai. 4. Akhiri meeting, notulen dan action item ditulis dan status menjadi selesai. Setelah itu, beri tahu Budi di Muse dengan kalimat sinkronkan, dan Budi membaca Supabase untuk memasukkan notulen ke Aktivitas serta action item ke papan tugas Kantor AI.</p>
+      </section>
+    </aside>
+  </div>
+  <p class="footer-note">Ruang Meeting Mandiri - Halaman ini sengaja dibuka di luar frame Muse agar izin kamera dan mikrofon bisa diminta langsung oleh Chrome.</p>
+</div>
+
+<script>
+var SUPABASE_URL = "https://kltadhuucmoqmjqugfcu.supabase.co";
+var SUPABASE_KEY = "sb_publishable_7j460XvPI5gGSsTduKcGNg_yczu5njF";
+
+var members = {
+  budi: {name:"Budi", role:"Manajer", pitch:0.9, rate:0.95},
+  sari: {name:"Sari", role:"Sales", pitch:1.25, rate:1.0},
+  dimas: {name:"Dimas", role:"Konten", pitch:1.0, rate:1.06},
+  raka: {name:"Raka", role:"Riset", pitch:0.82, rate:0.98},
+  nadia: {name:"Nadia", role:"Admin", pitch:1.35, rate:0.97},
+  erza: {name:"Erza", role:"Kamu", pitch:1.0, rate:1.0}
+};
+
+var reports = [
+  {id:"budi", text:"Selamat pagi Erza. Meeting hari ini kita fokus pada 5 tugas yang masih antrian. Ada 2 tugas prioritas tinggi, dan tenggat terdekat adalah tanggal 15 Des 2026 untuk penghapusan klip Samsung. Agenda kita: laporan Sari soal prospek, Dimas soal konten, Raka soal KODA dan pitch, Nadia soal admin dan aktivitas terbaru, lalu kita kunci action item sebelum selesai."},
+  {id:"sari", text:"Laporan Sales dari saya. Tahap Balasan ada empat prospek: Sushi NIKA PIK, Toko Mas Dinar, Yassalam Resto, dan Diral Motor. Tugas saya yang antrian adalah Follow up Toko Mas Dinar dengan prioritas tinggi untuk WebGampang. Tahap Pitch yang belum membalas ada 5 bisnis di Jogja dan 5 coffee shop di Solo. Untuk Manara Bistro dan Doeloerkoe Homestay statusnya Ditolak, jadi tidak saya follow up lagi sesuai catatan."},
+  {id:"dimas", text:"Dari Konten, tugas saya yang masih antrian adalah Posting carousel C3 WebGampang. Label tenggatnya 22 Nov 2026, jadi ini perlu diprioritaskan ulang hari ini supaya tidak makin tertinggal. Di luar tugas itu, belum ada tugas konten lain yang antrian atas nama saya pada snapshot ini."},
+  {id:"raka", text:"Laporan Riset dan KODA dari saya. Tugas saya yang antrian adalah Buat repo GitHub KODA Supply untuk KODA. Untuk prospek tahap Pitch, datanya ada 5 bisnis di Jogja dan 5 coffee shop di Solo yang belum membalas. Saya akan bantu Sari menyiapkan bahan follow up lanjutan berbasis daftar pitch tersebut."},
+  {id:"nadia", text:"Dari Admin, saya pegang dua tugas antrian. Pertama, Hapus klip Samsung sebelum 15 Des 2026 untuk Clipping, prioritas tinggi dan tenggatnya 15 Des 2026. Kedua, Tandai Key event GA4 setelah data mengalir untuk WebGampang. Aktivitas terbaru yang tercatat: GA4 WebGampang live di 42 halaman pada 20 Nov 2026, Sertifikat Google Analytics lulus 98 persen, dan dua Notulen Meeting tanggal 2 Des 2026 dari Ruang Meeting di Kantor AI."},
+  {id:"budi", text:"Terima kasih semua. Ringkasannya: 5 tugas antrian, 2 prioritas tinggi, tenggat terdekat 15 Des 2026. Silakan Erza, bila ada pertanyaan atau action item tambahan, sampaikan lewat tombol Mulai Bicara atau ketik di kolom pertanyaan sebelum kita akhiri meeting."}
+];
+
+var answers = {
+  sari:"Menjawab dari sisi Sales. Yang paling siap ditindaklanjuti adalah tahap Balasan: Sushi NIKA PIK, Toko Mas Dinar, Yassalam Resto, dan Diral Motor. Tugas saya sendiri yang antrian dan prioritas tinggi adalah Follow up Toko Mas Dinar. Tahap Pitch yang belum membalas ada 5 bisnis Jogja dan 5 coffee shop Solo. Manara Bistro dan Doeloerkoe Homestay sudah Ditolak, jadi tidak di-follow up.",
+  dimas:"Menjawab dari sisi Konten. Satu satunya tugas konten saya yang antrian pada snapshot ini adalah Posting carousel C3 WebGampang, dengan label tenggat 22 Nov 2026. Usulan saya, carousel ini dikerjakan pertama dari sisi konten supaya antrian konten bersih hari ini.",
+  raka:"Menjawab dari sisi Riset dan KODA. Tugas saya adalah Buat repo GitHub KODA Supply. Untuk pitch, daftarnya 5 bisnis di Jogja dan 5 coffee shop di Solo yang belum membalas. Saya bisa siapkan ringkasan riset singkat untuk masing masing kelompok pitch itu agar follow up Sari lebih terarah.",
+  nadia:"Menjawab dari sisi Admin. Dua tugas saya: Hapus klip Samsung sebelum 15 Des 2026, prioritas tinggi dengan tenggat 15 Des 2026, dan Tandai Key event GA4 setelah data mengalir. Aktivitas terbaru pendukungnya: GA4 WebGampang sudah live di 42 halaman pada 20 Nov 2026 dan Sertifikat Google Analytics lulus 98 persen.",
+  budi:"Menjawab sebagai Manajer. Gambaran besarnya tetap sama: 5 tugas antrian, 2 prioritas tinggi, yaitu Follow up Toko Mas Dinar oleh Sari dan Hapus klip Samsung oleh Nadia dengan tenggat 15 Des 2026. Kalau Erza setuju, dua itu kita kunci sebagai action item utama hari ini."
+};
+
+var state = {
+  user:null, meetingId:null, meetingActive:false, startedAt:null,
+  transcript:[], actionItems:[], speakingId:null, localStream:null,
+  recognition:null, isListening:false, speechQueueRunning:false, ended:false
+};
+
+var sb = null;
+try{
+  if(window.supabase){ sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+}catch(e){ sb = null; }
+
+function $(id){ return document.getElementById(id); }
+function nowTime(){ return new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}); }
+function nowISO(){ return new Date().toISOString(); }
+function setClock(){ $("clock").textContent = new Date().toLocaleString("id-ID",{weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}); }
+setClock(); setInterval(setClock, 20000);
+
+function showAlert(elId, type, msg){
+  var el = $(elId); if(!el) return;
+  if(!msg){ el.innerHTML=""; return; }
+  el.innerHTML = '<div class="alert '+type+'">'+msg+'</div>';
+}
+function setSyncUI(){
+  var dot=$("syncDot"), pill=$("syncPill"), badge=$("syncBadge"), msg=$("syncMsg");
+  if(!sb){
+    dot.className="dot err"; pill.className="pill warn"; pill.textContent="Library gagal dimuat";
+    badge.textContent="Sinkron: library Supabase gagal dimuat";
+    msg.textContent="Library Supabase gagal dimuat dari CDN. Meeting tetap bisa berjalan lokal di halaman ini. Periksa koneksi internet lalu muat ulang halaman untuk mengaktifkan sinkron.";
+    msg.className="sync-msg err"; return;
+  }
+  if(state.user){
+    dot.className="dot on"; pill.className="pill ok"; pill.textContent="Aktif";
+    badge.textContent="Sinkron: aktif (masuk sebagai "+state.user.email+")";
+    msg.textContent = state.meetingId ? ("Terhubung ke Supabase. Baris meeting aktif: "+state.meetingId+". Transkrip ditulis realtime tiap giliran selesai.") : "Terhubung ke Supabase. Baris meeting akan dibuat otomatis saat kamu klik Mulai Meeting.";
+    msg.className="sync-msg";
+    $("logoutBtn").classList.remove("hidden");
+    $("loginBtn").textContent="Sudah Masuk";
+  } else {
+    dot.className="dot"; pill.className="pill warn"; pill.textContent="Belum aktif";
+    badge.textContent="Sinkron: belum aktif, meeting hanya tersimpan di halaman ini";
+    msg.textContent="Kamu belum masuk. Meeting tetap bisa dimulai dan berjalan lokal, tetapi tidak ditulis ke Supabase sampai kamu masuk dengan akun MUSE+ di formulir bawah ini.";
+    msg.className="sync-msg";
+    $("logoutBtn").classList.add("hidden");
+    $("loginBtn").textContent="Masuk";
+  }
+}
+
+async function initAuth(){
+  setSyncUI();
+  if(!sb) return;
+  try{
+    var res = await sb.auth.getSession();
+    if(res && res.data && res.data.session){ state.user = res.data.session.user; }
+  }catch(e){}
+  setSyncUI();
+  sb.auth.onAuthStateChange(function(event, session){
+    state.user = session ? session.user : null;
+    setSyncUI();
+  });
+}
+
+$("loginForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  showAlert("authAlert","","");
+  if(!sb){ showAlert("authAlert","err","Sinkron belum bisa diaktifkan karena library Supabase gagal dimuat. Meeting tetap bisa berjalan lokal. Muat ulang halaman setelah koneksi stabil."); return; }
+  var email=$("email").value.trim(), pass=$("password").value;
+  if(!email || !pass){ showAlert("authAlert","warn","Isi email dan kata sandi dulu sebelum masuk."); return; }
+  $("loginBtn").disabled=true; $("loginBtn").textContent="Memproses...";
+  try{
+    var r = await sb.auth.signInWithPassword({email:email, password:pass});
+    if(r.error){ throw r.error; }
+    state.user = r.data.user;
+    showAlert("authAlert","ok","Berhasil masuk sebagai "+state.user.email+". Sinkron Supabase sekarang aktif. Klik Mulai Meeting untuk membuat baris meeting baru.");
+    if(state.meetingActive && !state.meetingId){ await createMeetingRow(); }
+  }catch(err){
+    var m = (err && err.message) ? err.message : "tidak diketahui";
+    showAlert("authAlert","err","Gagal masuk ke Supabase: "+m+". Periksa kembali email dan kata sandi akun MUSE+ kamu. Meeting lokal tetap bisa berjalan tanpa sinkron.");
+  }finally{ $("loginBtn").disabled=false; setSyncUI(); }
+});
+$("logoutBtn").addEventListener("click", async function(){
+  if(sb){ try{ await sb.auth.signOut(); }catch(e){} }
+  state.user=null; setSyncUI();
+  showAlert("authAlert","warn","Kamu sudah keluar. Sinkron dinonaktifkan. Meeting yang sedang berjalan setelah ini hanya tersimpan di halaman ini.");
+});
+
+function explainSupabaseError(err, action){
+  var raw = err ? (err.message || err.details || JSON.stringify(err)) : "tidak diketahui";
+  var low = (""+raw).toLowerCase();
+  if(low.indexOf("meetings")>-1 && (low.indexOf("does not exist")>-1 || low.indexOf("not found")>-1 || low.indexOf("schema cache")>-1 || low.indexOf("404")>-1)){
+    return "Sinkron ke Supabase gagal saat "+action+" karena tabel public.meetings belum tersedia atau belum terbaca. Jalankan dulu SQL penyiapan tabel meetings di dashboard Supabase proyek Muse PLUS (SQL Editor), lalu coba lagi. Detail teknis: "+raw;
+  }
+  if(low.indexOf("row-level security")>-1 || low.indexOf("permission")>-1 || low.indexOf("policy")>-1){
+    return "Sinkron ke Supabase gagal saat "+action+" karena aturan keamanan baris (RLS) menolak penulisan untuk akun ini. Pastikan kamu masuk dengan akun pemilik data dan kebijakan tabel meetings sudah sesuai SQL penyiapan. Detail teknis: "+raw;
+  }
+  return "Sinkron ke Supabase gagal saat "+action+": "+raw+". Meeting tetap berjalan lokal di halaman ini.";
+}
+
+async function createMeetingRow(){
+  if(!sb || !state.user || state.meetingId) return;
+  var title = "Meeting Mandiri "+new Date().toLocaleDateString("id-ID",{day:"numeric", month:"short", year:"numeric"})+" "+nowTime();
+  try{
+    var r = await sb.from("meetings").insert({
+      user_id: state.user.id, title:title, started_at: state.startedAt || nowISO(),
+      status:"berlangsung", transcript: state.transcript, minutes:null,
+      action_items: state.actionItems, synced:false
+    }).select("id").single();
+    if(r.error) throw r.error;
+    state.meetingId = r.data.id;
+    setSyncUI();
+    $("syncMsg").textContent = "Baris meeting berhasil dibuat di Supabase dengan status berlangsung. ID: "+state.meetingId+". Transkrip akan diperbarui realtime.";
+  }catch(err){
+    showAlert("authAlert","err", explainSupabaseError(err,"membuat baris meeting"));
+    $("syncMsg").textContent = explainSupabaseError(err,"membuat baris meeting");
+    $("syncMsg").className="sync-msg err";
+  }
+}
+async function syncTranscript(){
+  if(!sb || !state.user || !state.meetingId) return;
+  try{
+    var r = await sb.from("meetings").update({transcript: state.transcript, action_items: state.actionItems}).eq("id", state.meetingId);
+    if(r.error) throw r.error;
+  }catch(err){
+    $("syncMsg").textContent = explainSupabaseError(err,"memperbarui transkrip");
+    $("syncMsg").className="sync-msg err";
+  }
+}
+async function syncFinal(minutesText){
+  if(!sb || !state.user || !state.meetingId) return false;
+  try{
+    var r = await sb.from("meetings").update({
+      minutes: minutesText, action_items: state.actionItems, status:"selesai",
+      ended_at: nowISO(), transcript: state.transcript, synced:true
+    }).eq("id", state.meetingId);
+    if(r.error) throw r.error;
+    return true;
+  }catch(err){
+    showAlert("minutesAlert","err", explainSupabaseError(err,"menyimpan notulen akhir"));
+    return false;
+  }
+}
+
+/* Kamera */
+$("cameraBtn").addEventListener("click", async function(){
+  showAlert("deviceAlert","","");
+  if(state.localStream){
+    state.localStream.getTracks().forEach(function(t){ t.stop(); });
+    state.localStream=null; $("localVideo").classList.remove("on"); $("localVideo").srcObject=null;
+    document.querySelectorAll(".camoff").forEach(function(e){ e.style.display=""; });
+    $("cameraBtn").textContent="Aktifkan Kamera"; return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showAlert("deviceAlert","err","API kamera tidak tersedia di browser ini. getUserMedia tidak didukung, jadi kamera tidak bisa dibuka dari halaman web. Coba buka halaman ini di Chrome versi terbaru sebagai tab biasa."); return;
+  }
+  try{
+    var stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}, audio:false});
+    state.localStream=stream;
+    var v=$("localVideo"); v.srcObject=stream; v.classList.add("on");
+    document.querySelectorAll(".camoff").forEach(function(e){ e.style.display="none"; });
+    $("cameraBtn").textContent="Matikan Kamera";
+  }catch(err){
+    var msg="";
+    if(err && (err.name==="NotAllowedError" || err.name==="PermissionDeniedError")){
+      msg="Izin kamera ditolak. Chrome tidak mengizinkan halaman ini memakai kamera. Klik ikon pengatur situs di sebelah kiri alamat web, ubah Kamera menjadi Izinkan, lalu muat ulang halaman dan klik Aktifkan Kamera lagi.";
+    } else if(err && (err.name==="NotFoundError" || err.name==="DevicesNotFoundError")){
+      msg="Kamera tidak ditemukan. Tidak ada perangkat kamera yang terdeteksi di perangkat ini. Periksa apakah kamera terpasang atau aktif, lalu coba lagi.";
+    } else if(err && err.name==="NotReadableError"){
+      msg="Kamera belum bisa dibuka karena sedang dipakai aplikasi lain. Tutup aplikasi Camera, Zoom, atau panggilan lain yang memakai kamera, lalu coba lagi.";
+    } else {
+      msg="Kamera belum bisa dibuka: "+(err && err.message ? err.message : "kesalahan tidak diketahui")+". Coba muat ulang halaman ini sebagai tab Chrome biasa.";
+    }
+    showAlert("deviceAlert","err",msg);
+  }
+});
+
+/* Suara */
+function pickVoice(){
+  try{
+    var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    for(var i=0;i<vs.length;i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf("id")===0) return vs[i]; }
+    for(var j=0;j<vs.length;j++){ if(vs[j].lang && vs[j].lang.toLowerCase().indexOf("id")>-1) return vs[j]; }
+  }catch(e){}
+  return null;
+}
+if(window.speechSynthesis){ try{ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged=function(){ pickVoice(); }; }catch(e){} }
+
+function setSpeaking(id){
+  state.speakingId=id;
+  document.querySelectorAll(".tile").forEach(function(t){ t.classList.toggle("speaking", t.getAttribute("data-member")===id); });
+  if(id && members[id]){ $("speakingStatus").textContent = members[id].name+" ("+members[id].role+") sedang bicara..."; }
+}
+function addTranscript(speakerId, text){
+  var m=members[speakerId]||{name:speakerId, role:""};
+  var entry={speaker:m.name, role:m.role, text:text, at:nowISO()};
+  state.transcript.push(entry);
+  renderTranscript();
+  return entry;
+}
+function renderTranscript(){
+  var box=$("transcriptBox");
+  if(!state.transcript.length){ box.innerHTML='<div class="empty">Belum ada transkrip. Transkrip akan muncul di sini setelah meeting dimulai.</div>'; return; }
+  box.innerHTML = state.transcript.map(function(e){
+    var isErza = e.speaker==="Erza";
+    var time = e.at ? new Date(e.at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}) : "";
+    return '<div class="msg'+(isErza?" erza":"")+'"><div class="msg-head"><strong>'+e.speaker+' - '+e.role+'</strong><span>'+time+'</span></div><p></p></div>';
+  }).join("");
+  var ps=box.querySelectorAll(".msg p");
+  state.transcript.forEach(function(e,i){ if(ps[i]) ps[i].textContent=e.text; });
+  box.scrollTop=box.scrollHeight;
+}
+function speak(memberId, text){
+  return new Promise(function(resolve){
+    addTranscript(memberId, text);
+    setSpeaking(memberId);
+    var done=false;
+    function finish(){ if(done) return; done=true; setSpeaking(null); syncTranscript(); resolve(); }
+    if(!window.speechSynthesis){ $("speakingStatus").textContent=members[memberId].name+" melaporkan (suara tidak tersedia di browser ini, teks tampil di transkrip)."; setTimeout(finish, 1400); return; }
+    try{
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang="id-ID"; u.pitch=members[memberId].pitch; u.rate=members[memberId].rate;
+      var v=pickVoice(); if(v) u.voice=v;
+      u.onend=finish; u.onerror=finish;
+      window.speechSynthesis.speak(u);
+      setTimeout(function(){ if(!done && !window.speechSynthesis.speaking){ finish(); } }, Math.max(5000, text.length*95));
+    }catch(e){ setTimeout(finish, 1200); }
+  });
+}
+async function runReports(){
+  if(state.speechQueueRunning) return;
+  state.speechQueueRunning=true;
+  for(var i=0;i<reports.length;i++){
+    if(!state.meetingActive) break;
+    await speak(reports[i].id, reports[i].text);
+    if(!state.meetingActive) break;
+    await new Promise(function(r){ setTimeout(r, 450); });
+  }
+  state.speechQueueRunning=false;
+  if(state.meetingActive){ $("speakingStatus").textContent="Semua laporan selesai. Giliran Erza: silakan bertanya lewat suara atau ketik, tambah action item, lalu klik Akhiri Meeting untuk membuat notulen."; }
+}
+
+$("startBtn").addEventListener("click", async function(){
+  if(state.meetingActive) return;
+  state.meetingActive=true; state.ended=false; state.startedAt=nowISO();
+  state.transcript=[]; renderTranscript();
+  $("minutesCard").classList.add("hidden");
+  $("startBtn").disabled=true; $("endBtn").disabled=false;
+  $("liveBadge").classList.add("on"); $("liveText").textContent="LIVE - Meeting berlangsung";
+  $("speakingStatus").textContent="Meeting dimulai. Budi membuka dengan agenda...";
+  if(state.user && sb){ await createMeetingRow(); }
+  else { showAlert("authAlert","warn","Pengingat sinkron: kamu belum masuk, jadi meeting ini hanya tersimpan di halaman ini dan tidak ditulis ke Supabase. Kamu tetap bisa masuk sekarang, baris meeting akan dibuat otomatis setelah berhasil masuk."); }
+  runReports();
+});
+
+function routeQuestion(q){
+  var s=q.toLowerCase();
+  if(s.indexOf("koda")>-1||s.indexOf("repo")>-1||s.indexOf("github")>-1||s.indexOf("riset")>-1) return "raka";
+  if(s.indexOf("samsung")>-1||s.indexOf("klip")>-1||s.indexOf("ga4")>-1||s.indexOf("key event")>-1||s.indexOf("analytics")>-1||s.indexOf("admin")>-1||s.indexOf("aktivitas")>-1) return "nadia";
+  if(s.indexOf("carousel")>-1||s.indexOf("konten")>-1||s.indexOf("posting")>-1||s.indexOf("instagram")>-1) return "dimas";
+  if(s.indexOf("prospek")>-1||s.indexOf("follow")>-1||s.indexOf("sushi")>-1||s.indexOf("dinar")>-1||s.indexOf("pitch")>-1||s.indexOf("yassalam")>-1||s.indexOf("diral")>-1||s.indexOf("sales")>-1||s.indexOf("jogja")>-1||s.indexOf("solo")>-1||s.indexOf("coffee")>-1) return "sari";
+  return "budi";
+}
+async function handleQuestion(text, sourceLabel){
+  var q=(text||"").trim(); if(!q) return;
+  if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  addTranscript("erza", q);
+  await syncTranscript();
+  if(!state.meetingActive){
+    state.meetingActive=true; /* allow Q and A display even if reports not running */
+    state.meetingActive=false;
+  }
+  var target=routeQuestion(q);
+  $("speakingStatus").textContent="Pertanyaan diteruskan ke "+members[target].name+" ("+members[target].role+").";
+  /* speak answer without requiring full meeting queue */
+  var wasActive=state.meetingActive;
+  state.meetingActive=true;
+  await speak(target, answers[target]);
+  state.meetingActive=wasActive;
+  if(!wasActive){ $("speakingStatus").textContent="Jawaban selesai. Mulai meeting untuk menjalankan laporan lengkap secara berurutan."; }
+  else { $("speakingStatus").textContent="Jawaban selesai. Silakan lanjut bertanya atau akhiri meeting."; }
+}
+$("askBtn").addEventListener("click", function(){
+  var v=$("questionInput").value; $("questionInput").value="";
+  handleQuestion(v,"ketik");
+});
+$("questionInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("askBtn").click(); } });
+
+/* Bicara - SpeechRecognition */
+$("speakBtn").addEventListener("click", function(){
+  showAlert("deviceAlert","","");
+  if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} setSpeaking(null); }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    showAlert("deviceAlert","err","API pengenalan suara tidak tersedia di browser ini. SpeechRecognition hanya tersedia di Chrome. Kamu tetap bisa mengetik pertanyaan di kolom Tanya Tim."); return;
+  }
+  if(state.isListening && state.recognition){ try{ state.recognition.stop(); }catch(e){} return; }
+  try{
+    var rec=new SR(); state.recognition=rec;
+    rec.lang="id-ID"; rec.interimResults=true; rec.continuous=false;
+    rec.onstart=function(){ state.isListening=true; $("speakBtn").textContent="Berhenti / Mendengarkan..."; $("erzaMic").textContent="Mic aktif"; $("speakingStatus").textContent="Mendengarkan Erza... silakan bicara sekarang dalam bahasa Indonesia."; };
+    rec.onresult=function(ev){
+      var interim="", finalText="";
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        if(ev.results[i].isFinal){ finalText+=ev.results[i][0].transcript; } else { interim+=ev.results[i][0].transcript; }
+      }
+      if(interim){ $("speakingStatus").textContent="Mendengarkan: "+interim; }
+      if(finalText){ handleQuestion(finalText,"suara"); }
+    };
+    rec.onerror=function(ev){
+      state.isListening=false; $("speakBtn").textContent="Mulai Bicara"; $("erzaMic").textContent="Mic mati";
+      var msg="";
+      if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){ msg="Izin mikrofon ditolak. Chrome tidak mengizinkan halaman ini memakai mikrofon. Klik ikon pengatur situs di sebelah kiri alamat web, ubah Mikrofon menjadi Izinkan, muat ulang halaman, lalu klik Mulai Bicara lagi."; }
+      else if(ev.error==="audio-capture"){ msg="Mikrofon tidak ditemukan atau tidak bisa ditangkap. Tidak ada perangkat mic yang tersedia, atau mic sedang dipakai aplikasi lain. Periksa perangkat mic kamu lalu coba lagi."; }
+      else if(ev.error==="network"){ msg="Pengenalan suara gagal karena jaringan. Layanan suara Chrome butuh koneksi internet. Periksa koneksi lalu coba lagi, atau ketik pertanyaanmu."; }
+      else if(ev.error==="no-speech"){ msg="Tidak ada suara yang terdengar. Klik Mulai Bicara lagi dan bicara lebih dekat ke mikrofon."; }
+      else { msg="Pengenalan suara gagal: "+ev.error+". Kamu tetap bisa mengetik pertanyaan di kolom Tanya Tim."; }
+      if(ev.error!=="aborted"){ showAlert("deviceAlert","err",msg); }
+    };
+    rec.onend=function(){ state.isListening=false; $("speakBtn").textContent="Mulai Bicara"; $("erzaMic").textContent="Mic mati"; };
+    rec.start();
+  }catch(e){
+    showAlert("deviceAlert","err","Mikrofon belum bisa dimulai: "+e.message+". Coba buka halaman ini sebagai tab Chrome biasa.");
+  }
+});
+
+/* Action items */
+function renderAI(){
+  var ul=$("aiList");
+  if(!state.actionItems.length){ ul.innerHTML='<li><span>Belum ada action item tambahan. Kamu bisa menambahkannya di atas, atau action item akan diringkas dari laporan saat notulen dibuat.</span></li>'; return; }
+  ul.innerHTML="";
+  state.actionItems.forEach(function(it, idx){
+    var li=document.createElement("li");
+    var strong=document.createElement("strong"); strong.textContent=it.task;
+    var span=document.createElement("span"); span.textContent="Penanggung jawab: "+it.owner;
+    var btn=document.createElement("button"); btn.className="btn btn-sm"; btn.textContent="Hapus"; btn.style.marginTop="8px";
+    btn.addEventListener("click", function(){ state.actionItems.splice(idx,1); renderAI(); syncTranscript(); });
+    li.appendChild(strong); li.appendChild(span); li.appendChild(btn); ul.appendChild(li);
+  });
+}
+$("addAiBtn").addEventListener("click", function(){
+  var t=$("aiTask").value.trim(); if(!t){ $("aiTask").focus(); return; }
+  state.actionItems.push({task:t, owner:$("aiOwner").value});
+  $("aiTask").value=""; renderAI(); syncTranscript();
+  $("speakingStatus").textContent="Action item ditambahkan untuk "+state.actionItems[state.actionItems.length-1].owner+".";
+});
+
+/* Akhiri + Notulen */
+function buildMinutes(){
+  var startStr = state.startedAt ? new Date(state.startedAt).toLocaleString("id-ID") : "-";
+  var endStr = new Date().toLocaleString("id-ID");
+  var lines=[];
+  lines.push("NOTULEN MEETING MANDIRI");
+  lines.push("Waktu mulai: "+startStr);
+  lines.push("Waktu selesai: "+endStr);
+  lines.push("Peserta: Erza (Kamu), Budi (Manajer), Sari (Sales), Dimas (Konten), Raka (Riset), Nadia (Admin)");
+  lines.push("Sumber data laporan: Snapshot Kantor AI per 2 Des 2026 (status bisa berubah setelah tanggal snapshot)");
+  lines.push("");
+  lines.push("RINGKASAN:");
+  lines.push("- Total tugas antrian pada snapshot: 5 tugas, 2 prioritas tinggi.");
+  lines.push("- Tenggat terdekat: 15 Des 2026, Hapus klip Samsung sebelum 15 Des 2026 (Nadia, Clipping).");
+  lines.push("- Prospek tahap Balasan: Sushi NIKA PIK, Toko Mas Dinar, Yassalam Resto, Diral Motor.");
+  lines.push("- Prospek tahap Pitch belum membalas: 5 bisnis Jogja, 5 coffee shop Solo.");
+  lines.push("- Prospek Ditolak (tidak di-follow up): Manara Bistro, Doeloerkoe Homestay.");
+  lines.push("");
+  lines.push("ACTION ITEM:");
+  if(state.actionItems.length){
+    state.actionItems.forEach(function(it,i){ lines.push((i+1)+". "+it.task+" - "+it.owner); });
+  } else {
+    lines.push("- Follow up Toko Mas Dinar - Sari (prioritas tinggi, dari laporan)");
+    lines.push("- Hapus klip Samsung sebelum 15 Des 2026 - Nadia (prioritas tinggi)");
+    lines.push("- Posting carousel C3 WebGampang - Dimas");
+    lines.push("- Buat repo GitHub KODA Supply - Raka");
+    lines.push("- Tandai Key event GA4 setelah data mengalir - Nadia");
+    lines.push("(Daftar di atas adalah ringkasan tugas antrian snapshot karena belum ada action item manual yang ditambahkan.)");
+  }
+  lines.push("");
+  lines.push("TRANSKRIP:");
+  if(state.transcript.length){
+    state.transcript.forEach(function(e){ lines.push("["+e.speaker+" - "+e.role+"] "+e.text); });
+  } else { lines.push("(Tidak ada transkrip tercatat.)"); }
+  return lines.join("\n");
+}
+$("endBtn").addEventListener("click", async function(){
+  if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  state.meetingActive=false; state.ended=true; setSpeaking(null);
+  $("liveBadge").classList.remove("on"); $("liveText").textContent="Selesai";
+  $("startBtn").disabled=false; $("endBtn").disabled=true;
+  var minutes=buildMinutes();
+  if(!state.actionItems.length){
+    /* keep minutes-only defaults out of synced action_items unless user added; sync uses actual list */
+  }
+  $("minutesBox").textContent=minutes;
+  $("minutesCard").classList.remove("hidden");
+  $("minutesCard").scrollIntoView({behavior:"smooth", block:"start"});
+  $("speakingStatus").textContent="Meeting ditutup. Notulen sudah dibuat di bawah transkrip.";
+  showAlert("minutesAlert","","");
+  if(state.user && sb){
+    if(!state.meetingId){ await createMeetingRow(); }
+    var ok=await syncFinal(minutes);
+    if(ok){ showAlert("minutesAlert","ok","Notulen berhasil disinkronkan ke Supabase dengan status selesai. Beri tahu Budi di Muse dengan kalimat sinkronkan agar notulen dimasukkan ke Aktivitas Kantor AI dan action item ke papan tugas."); $("syncMsg").textContent="Sinkron selesai. Notulen, transkrip, dan action item sudah tertulis di Supabase (status selesai)."; }
+  } else {
+    showAlert("minutesAlert","warn","Meeting selesai secara lokal. Karena kamu belum masuk ke Supabase, notulen ini belum tersinkron. Unduh atau salin notulen di bawah, atau masuk lalu mulai meeting baru agar sinkron aktif sejak awal.");
+  }
+});
+$("downloadBtn").addEventListener("click", function(){
+  var text=$("minutesBox").textContent;
+  var blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="notulen-meeting-mandiri.txt"; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+});
+$("copyBtn").addEventListener("click", async function(){
+  try{ await navigator.clipboard.writeText($("minutesBox").textContent); $("copyBtn").textContent="Tersalin"; setTimeout(function(){ $("copyBtn").textContent="Salin Notulen"; },1800); }
+  catch(e){ showAlert("minutesAlert","warn","Gagal menyalin otomatis. Blok teks notulen di atas lalu salin manual."); }
+});
+
+initAuth();
+renderAI();
+</script>
+</body>
+</html>
