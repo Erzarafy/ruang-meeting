@@ -648,6 +648,32 @@ function pickVoice(){
 }
 if(window.speechSynthesis){ try{ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged=function(){ pickVoice(); }; }catch(e){} }
 
+/* Pilihan suara per agen (Cara 1): voiceURI pilihan Erza disimpan di perangkat ini.
+   Urutan pakai: pilihan tersimpan atau yang sedang terpilih di pengatur suara Lobi,
+   lalu suara voiceURI itu dicari di daftar suara browser saat ini. Bila tidak ketemu
+   (misalnya suara sudah dihapus dari sistem), kembali ke pickVoice() otomatis. */
+function voicePrefKey(memberId){ return memberId==="agent2" ? "rm_voice_agent2" : "rm_voice_budi"; }
+function chosenVoiceURI(memberId){
+  try{
+    var saved = window.localStorage.getItem(voicePrefKey(memberId));
+    if(saved) return saved;
+  }catch(e){}
+  var sel = document.getElementById(memberId==="agent2" ? "voiceAgent2" : "voiceBudi");
+  if(sel && sel.value) return sel.value;
+  return "";
+}
+function getAgentVoice(memberId){
+  if(memberId!=="budi" && memberId!=="agent2") return pickVoice();
+  var uri = chosenVoiceURI(memberId);
+  if(uri){
+    try{
+      var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      for(var i=0;i<vs.length;i++){ if(vs[i].voiceURI===uri) return vs[i]; }
+    }catch(e){}
+  }
+  return pickVoice();
+}
+
 function setSpeaking(id){
   state.speakingId=id;
   document.querySelectorAll(".tile").forEach(function(t){ t.classList.toggle("speaking", t.getAttribute("data-member")===id); });
@@ -694,7 +720,7 @@ function speak(memberId, text, source, opts){
     try{
       var u=new SpeechSynthesisUtterance(text);
       u.lang="id-ID"; u.pitch=members[memberId].pitch; u.rate=members[memberId].rate;
-      var v=pickVoice(); if(v) u.voice=v;
+      var v=getAgentVoice(memberId); if(v) u.voice=v;
       u.onend=finish; u.onerror=finish;
       window.speechSynthesis.speak(u);
       setTimeout(function(){ if(!done && !window.speechSynthesis.speaking){ finish(); } }, Math.max(5000, text.length*95));
@@ -1447,6 +1473,104 @@ renderJobs();
   /* Tombol Mulai Meeting ada di Ruang Meeting: dari Lobi, arahkan ke sana */
   var startBtn=el("#startBtn");
   if(startBtn){ /* tetap di halamannya; tidak perlu pintasan */ }
+})();
+</script>
+
+<script>
+/* Pengatur suara agen (Cara 1) di Lobi: dua pemilih suara sistem, satu untuk Budi
+   dan satu untuk Agent 2. Pilihan disimpan per perangkat dan langsung dicoba putar. */
+(function(){
+  var lobi=document.getElementById("page-lobi");
+  if(!lobi) return;
+  var card=document.createElement("section");
+  card.className="card card-pad";
+  card.style.marginTop="14px";
+  card.setAttribute("aria-label","Pengatur suara agen");
+  card.innerHTML =
+    '<h2>Suara agen</h2>' +
+    '<p class="small">Selama ini Budi dan Agent 2 memakai suara dasar browser yang sama, hanya dibedakan nada dan kecepatannya. Di sini kamu bisa memilih suara sistem yang berbeda untuk masing-masing, supaya karakternya terpisah. Pilihan tersimpan di perangkat ini, dan setiap kali kamu mengganti pilihan, contoh suaranya langsung diputar.</p>' +
+    '<div class="job-form">' +
+      '<div><label for="voiceBudi">Suara Budi</label><select id="voiceBudi"><option value="">Memuat daftar suara...</option></select></div>' +
+      '<div><label for="voiceAgent2">Suara Agent 2</label><select id="voiceAgent2"><option value="">Memuat daftar suara...</option></select></div>' +
+    '</div>' +
+    '<p class="small" style="margin-top:10px">Daftar ini berasal dari suara yang terpasang di browser dan sistem kamu. Chrome di desktop biasanya menampilkan pilihan paling banyak, termasuk suara Microsoft dari Windows. Pilihan Otomatis (bawaan) berarti halaman kembali memilih sendiri suara berbahasa Indonesia yang tersedia. Bila daftar kosong, itu bukan error: suara bawaan otomatis tetap dipakai seperti sebelumnya.</p>';
+  lobi.appendChild(card);
+
+  var budiSel=document.getElementById("voiceBudi");
+  var a2Sel=document.getElementById("voiceAgent2");
+
+  function voiceList(){
+    try{ return window.speechSynthesis ? window.speechSynthesis.getVoices() : []; }catch(e){ return []; }
+  }
+  function suggestedURI(vs, excludeURI){
+    var i;
+    for(i=0;i<vs.length;i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf("id")===0 && vs[i].voiceURI!==excludeURI) return vs[i].voiceURI; }
+    for(i=0;i<vs.length;i++){ if(vs[i].voiceURI!==excludeURI) return vs[i].voiceURI; }
+    return vs.length ? vs[0].voiceURI : "";
+  }
+  function fillSelect(sel, key, suggested, vs){
+    var prev=sel.value;
+    var saved="";
+    try{ saved=window.localStorage.getItem(key) || ""; }catch(e){}
+    sel.innerHTML="";
+    if(!vs.length){
+      var o=document.createElement("option");
+      o.value=""; o.textContent="Suara belum tersedia di browser ini";
+      sel.appendChild(o);
+      sel.disabled=true;
+      return;
+    }
+    sel.disabled=false;
+    var auto=document.createElement("option");
+    auto.value=""; auto.textContent="Otomatis (bawaan)";
+    sel.appendChild(auto);
+    vs.forEach(function(v){
+      var opt=document.createElement("option");
+      opt.value=v.voiceURI;
+      opt.textContent=v.name+" ("+v.lang+")"+(v.default ? " - default" : "");
+      sel.appendChild(opt);
+    });
+    var want=saved || prev || suggested;
+    var exists=false;
+    for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===want) exists=true; }
+    sel.value=exists ? want : suggested;
+  }
+  function populateVoices(){
+    var vs=voiceList();
+    var budiSug=suggestedURI(vs, "");
+    var a2Sug=suggestedURI(vs, budiSug);
+    fillSelect(budiSel, "rm_voice_budi", budiSug, vs);
+    fillSelect(a2Sel, "rm_voice_agent2", a2Sug, vs);
+  }
+  function preview(memberId){
+    if(!window.speechSynthesis) return;
+    try{
+      window.speechSynthesis.cancel();
+      var m=members[memberId];
+      var u=new SpeechSynthesisUtterance(memberId==="agent2" ? "Halo Erza, ini suara Agent 2." : "Halo Erza, ini suara Budi.");
+      u.lang="id-ID"; u.pitch=m.pitch; u.rate=m.rate;
+      var v=(typeof getAgentVoice==="function") ? getAgentVoice(memberId) : null;
+      if(v) u.voice=v;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function onChange(memberId, sel){
+    try{
+      if(sel.value){ window.localStorage.setItem(voicePrefKey(memberId), sel.value); }
+      else { window.localStorage.removeItem(voicePrefKey(memberId)); }
+    }catch(e){}
+    preview(memberId);
+  }
+  budiSel.addEventListener("change", function(){ onChange("budi", budiSel); });
+  a2Sel.addEventListener("change", function(){ onChange("agent2", a2Sel); });
+
+  populateVoices();
+  if(window.speechSynthesis){
+    try{ window.speechSynthesis.addEventListener("voiceschanged", populateVoices); }catch(e){}
+    /* Chrome desktop kadang baru mengisi daftar suara beberapa saat setelah halaman dibuka */
+    setTimeout(populateVoices, 400);
+    setTimeout(populateVoices, 1500);
+  }
 })();
 </script>
 </body>
