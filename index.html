@@ -126,6 +126,20 @@ textarea{resize:vertical}
 @media(max-width:560px){.form-row{grid-template-columns:1fr}}
 .footer-note{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
 .kicker{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.msg.budi-live{border-color:#0f766e;background:#ecfdf5}
+.msg.agent2-live{border-color:#7c3aed;background:#f5f3ff}
+@media (prefers-color-scheme: dark){.msg.budi-live{background:#0f2a22;border-color:#2dd4bf}.msg.agent2-live{background:#241a3d;border-color:#a78bfa}}
+.msg.local-answer{border-style:dashed;opacity:.96}
+.live-badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:6px}
+.live-badge.real{background:#0f766e;color:#fff}
+.live-badge.agent2{background:#7c3aed;color:#fff}
+.live-badge.local{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.budi-live-box,.live-box{margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface2)}
+.budi-live-box strong,.live-box strong{font-size:14px}
+.budi-live-box p,.live-box p{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.waiting{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);font-size:14px;font-weight:600}
+.tile.agent2-tile{border-style:dashed;border-color:rgba(167,139,250,.55)}
+.tile .live-tag{position:absolute;right:10px;top:10px;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:#7c3aed;color:#fff;z-index:2}
 </style>
 </head>
 <body>
@@ -134,7 +148,7 @@ textarea{resize:vertical}
     <div>
       <div class="kicker">Di luar frame Muse - tab Chrome biasa</div>
       <h1>Ruang Meeting Mandiri</h1>
-      <p>Meeting dengan Budi, Sari, Dimas, Raka, dan Nadia memakai data laporan Kantor AI. Kamera dan mikrofon berjalan di halaman ini karena dibuka sebagai tab biasa, dan hasilnya disinkronkan ke Supabase sebagai jembatan ke Muse.</p>
+      <p>Meeting dengan Budi, Sari, Dimas, Raka, dan Nadia memakai data laporan Kantor AI. Kamera dan mikrofon berjalan di halaman ini karena dibuka sebagai tab biasa, dan hasilnya disinkronkan ke Supabase sebagai jembatan ke Muse. Lewat Mode Live, Budi dan Agent 2 yang asli juga bisa menjawab langsung dari sisi Muse.</p>
     </div>
     <div class="badge"><span class="dot" id="syncDot"></span><span id="syncBadge">Sinkron: memeriksa sesi...</span></div>
   </div>
@@ -166,7 +180,7 @@ textarea{resize:vertical}
       <!-- VIDEO -->
       <section class="video-shell" aria-label="Grid video meeting">
         <div class="video-head">
-          <strong>RUANG MEETING - 6 PESERTA</strong>
+          <strong>RUANG MEETING - 7 PESERTA</strong>
           <span class="live" id="liveBadge"><i></i><span id="liveText">Belum mulai</span></span>
           <span style="font-size:13px;opacity:.8" id="clock">--:--</span>
         </div>
@@ -182,6 +196,7 @@ textarea{resize:vertical}
           <div class="tile" data-member="dimas"><div class="avatar" style="background:#1d4ed8">D</div><div class="name">Dimas</div><div class="role">Konten</div><span class="mic">AI</span></div>
           <div class="tile" data-member="raka"><div class="avatar" style="background:#6d28d9">R</div><div class="name">Raka</div><div class="role">Riset</div><span class="mic">AI</span></div>
           <div class="tile" data-member="nadia"><div class="avatar" style="background:#be185d">N</div><div class="name">Nadia</div><div class="role">Admin</div><span class="mic">AI</span></div>
+          <div class="tile agent2-tile" data-member="agent2"><span class="live-tag">LIVE</span><div class="avatar" style="background:#7c3aed">A2</div><div class="name">Agent 2</div><div class="role">Peserta live dari luar, lewat Supabase</div><span class="mic">Live via Supabase</span></div>
         </div>
         <div class="controls">
           <button class="btn btn-primary" id="startBtn">Mulai Meeting</button>
@@ -195,7 +210,33 @@ textarea{resize:vertical}
           <input type="text" id="questionInput" placeholder="Ketik pertanyaan untuk tim, contoh: bagaimana prospek Sushi NIKA?" aria-label="Ketik pertanyaan">
           <button class="btn btn-dark" id="askBtn">Tanya Tim</button>
         </div>
-        <p style="font-size:12.5px;opacity:.75;margin:10px 0 0">Pertanyaan dirutekan otomatis per kata kunci: prospek dan follow up ke Sari, carousel dan konten ke Dimas, KODA dan repo ke Raka, GA4 dan klip Samsung ke Nadia, sisanya dijawab Budi.</p>
+        <p style="font-size:12.5px;opacity:.75;margin:10px 0 0">Bila Mode Live nonaktif, pertanyaan dirutekan otomatis per kata kunci ke persona lokal: prospek dan follow up ke Sari, carousel dan konten ke Dimas, KODA dan repo ke Raka, GA4 dan klip Samsung ke Nadia, sisanya dijawab Budi lokal. Bila Mode Live aktif, pertanyaan yang sama dikirim ke Supabase untuk dijawab Budi dan Agent 2 yang asli.</p>
+        <div class="live-box" id="liveBox">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+            <strong>Mode Live: Budi dan Agent 2</strong>
+            <span class="pill warn" id="livePill">Nonaktif</span>
+          </div>
+          <p>Mode Live bekerja bila Erza memberi tahu Budi di chat akun utama dan Agent 2 di chat akun keduanya untuk ikut memantau meeting ini. Kedua agen membaca pertanyaan dari Supabase dan menulis jawaban balik ke tabel yang sama, yaitu public.meeting_messages. Jeda jawaban biasanya beberapa detik sampai sekitar satu menit, bukan seketika seperti bicara langsung. Mode ini hanya bisa aktif bila kamu sudah masuk Supabase dan meeting sedang berjalan. Bila Mode Live nonaktif, yang menjawab adalah persona berskrip lokal di browser ini dan jawabannya selalu ditandai sebagai jawaban lokal, bukan jawaban Budi atau Agent 2.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+            <button class="btn btn-primary btn-sm" type="button" id="liveToggleBtn">Aktifkan Mode Live: Budi dan Agent 2</button>
+          </div>
+          <div class="sync-msg" id="liveStatus" style="margin-top:8px">Mode Live nonaktif. Pertanyaan akan dijawab persona lokal dengan label jawaban lokal.</div>
+          <div id="liveWaitingBox" class="hidden">
+            <div class="waiting" id="liveWaitingText">Menunggu jawaban Budi atau Agent 2...</div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+              <button class="btn btn-dark btn-sm" type="button" id="liveContinueBtn">Lanjut meeting</button>
+            </div>
+            <p style="font-size:12.5px;margin:8px 0 0">Tombol Lanjut meeting menghentikan penantian setelah jawaban pertama selesai dibacakan. Tanpa tombol itu, halaman memberi jeda singkat untuk tambahan jawaban dari agen lain lalu lanjut otomatis.</p>
+          </div>
+          <div id="liveTimeoutBox" class="hidden" style="margin-top:10px">
+            <div class="alert warn" style="margin-top:0">Budi dan Agent 2 belum menjawab dalam 90 detik. Kemungkinan belum ada yang memantau meeting ini di chat Muse. Kamu bisa lanjut dengan jawaban lokal persona, atau lewati pertanyaan ini dan lanjutkan meeting.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+              <button class="btn btn-dark btn-sm" type="button" id="liveLocalBtn">Lanjut dengan jawaban lokal</button>
+              <button class="btn btn-sm" type="button" id="liveSkipBtn">Lewati pertanyaan ini</button>
+            </div>
+          </div>
+          <div id="liveAlert"></div>
+        </div>
       </section>
 
       <!-- TRANSKRIP -->
@@ -293,6 +334,7 @@ var SUPABASE_KEY = "sb_publishable_7j460XvPI5gGSsTduKcGNg_yczu5njF";
 
 var members = {
   budi: {name:"Budi", role:"Manajer", pitch:0.9, rate:0.95},
+  agent2: {name:"Agent 2", role:"Peserta Live via Supabase", pitch:1.12, rate:1.08},
   sari: {name:"Sari", role:"Sales", pitch:1.25, rate:1.0},
   dimas: {name:"Dimas", role:"Konten", pitch:1.0, rate:1.06},
   raka: {name:"Raka", role:"Riset", pitch:0.82, rate:0.98},
@@ -320,7 +362,9 @@ var answers = {
 var state = {
   user:null, meetingId:null, meetingActive:false, startedAt:null,
   transcript:[], actionItems:[], speakingId:null, localStream:null,
-  recognition:null, isListening:false, speechQueueRunning:false, ended:false
+  recognition:null, isListening:false, speechQueueRunning:false, ended:false,
+  liveMode:false, liveWaiting:false, liveContinueRequested:false,
+  livePendingQuestion:null, liveTimeoutResolve:null, liveQuestionAt:null
 };
 
 var sb = null;
@@ -339,13 +383,16 @@ function showAlert(elId, type, msg){
   if(!msg){ el.innerHTML=""; return; }
   el.innerHTML = '<div class="alert '+type+'">'+msg+'</div>';
 }
+function sleepMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 function setSyncUI(){
   var dot=$("syncDot"), pill=$("syncPill"), badge=$("syncBadge"), msg=$("syncMsg");
   if(!sb){
     dot.className="dot err"; pill.className="pill warn"; pill.textContent="Library gagal dimuat";
     badge.textContent="Sinkron: library Supabase gagal dimuat";
     msg.textContent="Library Supabase gagal dimuat dari CDN. Meeting tetap bisa berjalan lokal di halaman ini. Periksa koneksi internet lalu muat ulang halaman untuk mengaktifkan sinkron.";
-    msg.className="sync-msg err"; return;
+    msg.className="sync-msg err";
+    if(typeof updateLiveUI==="function"){ updateLiveUI(); }
+    return;
   }
   if(state.user){
     dot.className="dot on"; pill.className="pill ok"; pill.textContent="Aktif";
@@ -361,6 +408,41 @@ function setSyncUI(){
     msg.className="sync-msg";
     $("logoutBtn").classList.add("hidden");
     $("loginBtn").textContent="Masuk";
+  }
+  if(typeof updateLiveUI==="function"){ updateLiveUI(); }
+}
+function explainMessagesError(err, action){
+  var raw = err ? (err.message || err.details || err.hint || JSON.stringify(err)) : "tidak diketahui";
+  var low = (""+raw).toLowerCase();
+  if(low.indexOf("meeting_messages")>-1 || low.indexOf("relation")>-1 && low.indexOf("does not exist")>-1 || low.indexOf("schema cache")>-1){
+    return "Mode Live belum bisa dipakai saat "+action+" karena tabel public.meeting_messages belum tersedia di Supabase. Jalankan dulu SQL penyiapan tabel meeting_messages di dashboard Supabase proyek Muse PLUS, lalu coba lagi. Meeting lokal tetap berjalan seperti biasa. Detail teknis: "+raw;
+  }
+  if(low.indexOf("row-level security")>-1 || low.indexOf("permission")>-1 || low.indexOf("policy")>-1){
+    return "Mode Live ditolak aturan keamanan Supabase saat "+action+". Pastikan kamu masuk dengan akun yang sama dengan pemilik meeting dan aturan tabel meeting_messages sudah sesuai SQL penyiapan. Meeting lokal tetap berjalan. Detail teknis: "+raw;
+  }
+  return "Mode Live gagal saat "+action+": "+raw+". Meeting lokal tetap berjalan dan kamu bisa lanjut dengan jawaban lokal.";
+}
+function updateLiveUI(){
+  var pill=$("livePill"), btn=$("liveToggleBtn"), st=$("liveStatus");
+  if(!pill || !btn || !st) return;
+  var can = !!(sb && state.user && state.meetingActive && state.meetingId);
+  if(state.liveMode && !can){ state.liveMode=false; }
+  if(state.liveMode){
+    pill.className="pill ok"; pill.textContent="Aktif, Budi dan Agent 2 live";
+    btn.textContent="Nonaktifkan Mode Live";
+    btn.disabled=false;
+    st.textContent="Mode Live aktif. Pertanyaan berikutnya akan dikirim ke tabel meeting_messages dan halaman menunggu jawaban Budi atau Agent 2. Pastikan kamu sudah memberi tahu kedua agen di chat Muse masing masing untuk memantau meeting ini.";
+    st.className="sync-msg";
+  } else {
+    pill.className="pill warn"; pill.textContent="Nonaktif";
+    btn.textContent="Aktifkan Mode Live: Budi dan Agent 2";
+    btn.disabled=false;
+    if(!sb){ st.textContent="Mode Live belum bisa aktif karena library Supabase gagal dimuat. Meeting lokal tetap berjalan dan jawaban lokal akan ditandai jelas."; }
+    else if(!state.user){ st.textContent="Mode Live nonaktif. Masuk Supabase dulu, lalu mulai meeting, baru aktifkan Mode Live. Tanpa itu pertanyaan dijawab persona lokal dengan label jawaban lokal."; }
+    else if(!state.meetingActive){ st.textContent="Mode Live nonaktif. Kamu sudah masuk, tetapi meeting belum berjalan. Klik Mulai Meeting dulu, lalu aktifkan Mode Live."; }
+    else if(!state.meetingId){ st.textContent="Mode Live nonaktif. Meeting berjalan tetapi baris meetings di Supabase belum terbentuk. Periksa pesan sinkron di atas, lalu coba aktifkan lagi."; }
+    else { st.textContent="Mode Live siap diaktifkan. Klik tombol di atas agar pertanyaan dijawab Budi dan Agent 2 yang asli lewat Supabase."; }
+    st.className="sync-msg";
   }
 }
 
@@ -426,6 +508,7 @@ async function createMeetingRow(){
     if(r.error) throw r.error;
     state.meetingId = r.data.id;
     setSyncUI();
+    if(typeof updateLiveUI==="function"){ updateLiveUI(); }
     $("syncMsg").textContent = "Baris meeting berhasil dibuat di Supabase dengan status berlangsung. ID: "+state.meetingId+". Transkrip akan diperbarui realtime.";
   }catch(err){
     showAlert("authAlert","err", explainSupabaseError(err,"membuat baris meeting"));
@@ -507,9 +590,10 @@ function setSpeaking(id){
   document.querySelectorAll(".tile").forEach(function(t){ t.classList.toggle("speaking", t.getAttribute("data-member")===id); });
   if(id && members[id]){ $("speakingStatus").textContent = members[id].name+" ("+members[id].role+") sedang bicara..."; }
 }
-function addTranscript(speakerId, text){
+function addTranscript(speakerId, text, opts){
+  opts = opts || {};
   var m=members[speakerId]||{name:speakerId, role:""};
-  var entry={speaker:m.name, role:m.role, text:text, at:nowISO()};
+  var entry={speaker:m.name, role:m.role, text:text, at:nowISO(), source:opts.source||"report", speakerId:speakerId};
   state.transcript.push(entry);
   renderTranscript();
   return entry;
@@ -519,16 +603,25 @@ function renderTranscript(){
   if(!state.transcript.length){ box.innerHTML='<div class="empty">Belum ada transkrip. Transkrip akan muncul di sini setelah meeting dimulai.</div>'; return; }
   box.innerHTML = state.transcript.map(function(e){
     var isErza = e.speaker==="Erza";
+    var cls="msg";
+    if(isErza) cls+=" erza";
+    if(e.source==="live" && e.speaker==="Budi") cls+=" budi-live";
+    if(e.source==="live" && e.speaker==="Agent 2") cls+=" agent2-live";
+    if(e.source==="local") cls+=" local-answer";
+    var badge="";
+    if(e.source==="live" && e.speaker==="Agent 2") badge='<span class="live-badge agent2">Live via Supabase</span>';
+    else if(e.source==="live") badge='<span class="live-badge real">Live via Supabase</span>';
+    else if(e.source==="local") badge='<span class="live-badge local">(jawaban lokal)</span>';
     var time = e.at ? new Date(e.at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}) : "";
-    return '<div class="msg'+(isErza?" erza":"")+'"><div class="msg-head"><strong>'+e.speaker+' - '+e.role+'</strong><span>'+time+'</span></div><p></p></div>';
+    return '<div class="'+cls+'"><div class="msg-head"><strong>'+e.speaker+' - '+e.role+badge+'</strong><span>'+time+'</span></div><p></p></div>';
   }).join("");
   var ps=box.querySelectorAll(".msg p");
   state.transcript.forEach(function(e,i){ if(ps[i]) ps[i].textContent=e.text; });
   box.scrollTop=box.scrollHeight;
 }
-function speak(memberId, text){
+function speak(memberId, text, source){
   return new Promise(function(resolve){
-    addTranscript(memberId, text);
+    addTranscript(memberId, text, {source: source||"report"});
     setSpeaking(memberId);
     var done=false;
     function finish(){ if(done) return; done=true; setSpeaking(null); syncTranscript(); resolve(); }
@@ -548,12 +641,15 @@ async function runReports(){
   state.speechQueueRunning=true;
   for(var i=0;i<reports.length;i++){
     if(!state.meetingActive) break;
-    await speak(reports[i].id, reports[i].text);
+    while(state.liveWaiting && state.meetingActive){ await sleepMs(700); }
     if(!state.meetingActive) break;
-    await new Promise(function(r){ setTimeout(r, 450); });
+    await speak(reports[i].id, reports[i].text, "report");
+    if(!state.meetingActive) break;
+    while(state.liveWaiting && state.meetingActive){ await sleepMs(700); }
+    await sleepMs(450);
   }
   state.speechQueueRunning=false;
-  if(state.meetingActive){ $("speakingStatus").textContent="Semua laporan selesai. Giliran Erza: silakan bertanya lewat suara atau ketik, tambah action item, lalu klik Akhiri Meeting untuk membuat notulen."; }
+  if(state.meetingActive && !state.liveWaiting){ $("speakingStatus").textContent="Semua laporan selesai. Giliran Erza: silakan bertanya lewat suara atau ketik, tambah action item, lalu klik Akhiri Meeting untuk membuat notulen."; }
 }
 
 $("startBtn").addEventListener("click", async function(){
@@ -566,6 +662,7 @@ $("startBtn").addEventListener("click", async function(){
   $("speakingStatus").textContent="Meeting dimulai. Budi membuka dengan agenda...";
   if(state.user && sb){ await createMeetingRow(); }
   else { showAlert("authAlert","warn","Pengingat sinkron: kamu belum masuk, jadi meeting ini hanya tersimpan di halaman ini dan tidak ditulis ke Supabase. Kamu tetap bisa masuk sekarang, baris meeting akan dibuat otomatis setelah berhasil masuk."); }
+  if(typeof updateLiveUI==="function"){ updateLiveUI(); }
   runReports();
 });
 
@@ -577,28 +674,159 @@ function routeQuestion(q){
   if(s.indexOf("prospek")>-1||s.indexOf("follow")>-1||s.indexOf("sushi")>-1||s.indexOf("dinar")>-1||s.indexOf("pitch")>-1||s.indexOf("yassalam")>-1||s.indexOf("diral")>-1||s.indexOf("sales")>-1||s.indexOf("jogja")>-1||s.indexOf("solo")>-1||s.indexOf("coffee")>-1) return "sari";
   return "budi";
 }
-async function handleQuestion(text, sourceLabel){
-  var q=(text||"").trim(); if(!q) return;
-  if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
-  addTranscript("erza", q);
-  await syncTranscript();
-  if(!state.meetingActive){
-    state.meetingActive=true; /* allow Q and A display even if reports not running */
-    state.meetingActive=false;
-  }
+async function doLocalAnswer(q){
   var target=routeQuestion(q);
-  $("speakingStatus").textContent="Pertanyaan diteruskan ke "+members[target].name+" ("+members[target].role+").";
-  /* speak answer without requiring full meeting queue */
+  $("speakingStatus").textContent="Menjawab dengan persona lokal: "+members[target].name+" ("+members[target].role+"). Jawaban ini ditandai sebagai jawaban lokal.";
   var wasActive=state.meetingActive;
   state.meetingActive=true;
-  await speak(target, answers[target]);
+  await speak(target, answers[target], "local");
   state.meetingActive=wasActive;
-  if(!wasActive){ $("speakingStatus").textContent="Jawaban selesai. Mulai meeting untuk menjalankan laporan lengkap secara berurutan."; }
-  else { $("speakingStatus").textContent="Jawaban selesai. Silakan lanjut bertanya atau akhiri meeting."; }
+  if(!wasActive){ $("speakingStatus").textContent="Jawaban lokal selesai. Mulai meeting untuk menjalankan laporan lengkap secara berurutan."; }
+  else if(!state.liveWaiting){ $("speakingStatus").textContent="Jawaban lokal selesai. Silakan lanjut bertanya atau akhiri meeting."; }
+}
+function waitTimeoutChoice(){
+  return new Promise(function(resolve){
+    state.liveTimeoutResolve=resolve;
+    $("liveTimeoutBox").classList.remove("hidden");
+  });
+}
+async function handleLiveQuestion(q){
+  showAlert("liveAlert","","");
+  $("liveTimeoutBox").classList.add("hidden");
+  var questionCreatedAt=null;
+  try{
+    var ins = await sb.from("meeting_messages").insert({
+      meeting_id: state.meetingId, user_id: state.user.id,
+      kind:"question", speaker:"Erza", text:q
+    }).select("id, created_at").single();
+    if(ins.error) throw ins.error;
+    questionCreatedAt = (ins.data && ins.data.created_at) ? ins.data.created_at : nowISO();
+  }catch(err){
+    showAlert("liveAlert","err", explainMessagesError(err,"mengirim pertanyaan"));
+    $("liveStatus").textContent=explainMessagesError(err,"mengirim pertanyaan");
+    await doLocalAnswer(q);
+    return;
+  }
+  state.liveQuestionAt=questionCreatedAt;
+  state.livePendingQuestion=q;
+  state.liveWaiting=true;
+  state.liveContinueRequested=false;
+  $("liveWaitingBox").classList.remove("hidden");
+  $("liveWaitingText").textContent="Menunggu jawaban Budi atau Agent 2... Pertanyaanmu sudah terkirim ke Supabase. Laporan berikutnya dijeda selama menunggu.";
+  $("speakingStatus").textContent="Menunggu jawaban Budi atau Agent 2...";
+  var startMs=Date.now();
+  var seen={};
+  var gotAny=false;
+  var firstAnswerAt=null;
+  var graceMs=12000;
+  var pollError=null;
+  while(Date.now()-startMs < 90000){
+    if(state.liveContinueRequested) break;
+    if(state.ended) break;
+    var elapsed=Math.floor((Date.now()-startMs)/1000);
+    if(!gotAny){
+      $("liveWaitingText").textContent="Menunggu jawaban Budi atau Agent 2... Sudah "+elapsed+" detik dari 90 detik. Pastikan Budi dan Agent 2 sudah diberi tahu untuk memantau meeting ini.";
+      $("speakingStatus").textContent="Menunggu jawaban Budi atau Agent 2... ("+elapsed+" detik)";
+    } else {
+      $("liveWaitingText").textContent="Sudah ada jawaban live. Halaman memberi jeda singkat untuk tambahan dari agen lain. Klik Lanjut meeting untuk langsung lanjut, atau tunggu jeda selesai otomatis.";
+    }
+    try{
+      var res = await sb.from("meeting_messages").select("id, speaker, text, created_at").eq("meeting_id", state.meetingId).eq("kind","answer").gt("created_at", questionCreatedAt).order("created_at",{ascending:true});
+      if(res.error) throw res.error;
+      var rows=res.data||[];
+      for(var i=0;i<rows.length;i++){
+        var row=rows[i];
+        if(seen[row.id]) continue;
+        seen[row.id]=true;
+        gotAny=true;
+        if(!firstAnswerAt) firstAnswerAt=Date.now();
+        var mid = (row.speaker==="Agent 2") ? "agent2" : "budi";
+        $("speakingStatus").textContent=members[mid].name+" menjawab live lewat Supabase...";
+        await speak(mid, row.text, "live");
+        await syncTranscript();
+        if(state.liveContinueRequested) break;
+      }
+    }catch(err2){
+      pollError=err2;
+      break;
+    }
+    if(state.liveContinueRequested) break;
+    if(gotAny && firstAnswerAt && (Date.now()-firstAnswerAt > graceMs)) break;
+    await sleepMs(2000);
+  }
+  $("liveWaitingBox").classList.add("hidden");
+  state.liveWaiting=false;
+  if(pollError){
+    showAlert("liveAlert","err", explainMessagesError(pollError,"membaca jawaban"));
+    $("speakingStatus").textContent="Mode Live terputus saat membaca jawaban. Meeting lokal tetap berjalan.";
+    return;
+  }
+  if(!gotAny){
+    if(state.ended) return;
+    $("speakingStatus").textContent="Budi dan Agent 2 belum menjawab dalam 90 detik.";
+    var choice = await waitTimeoutChoice();
+    $("liveTimeoutBox").classList.add("hidden");
+    if(choice==="local"){
+      await doLocalAnswer(q);
+    } else {
+      $("speakingStatus").textContent="Pertanyaan dilewati. Silakan lanjut bertanya, tambah action item, atau akhiri meeting.";
+    }
+    return;
+  }
+  $("speakingStatus").textContent="Jawaban live selesai dibacakan. Silakan lanjut bertanya atau akhiri meeting.";
+  state.livePendingQuestion=null;
+}
+async function handleQuestion(text, sourceLabel){
+  var q=(text||"").trim(); if(!q) return;
+  if(state.liveWaiting){ $("speakingStatus").textContent="Masih menunggu jawaban live untuk pertanyaan sebelumnya. Klik Lanjut meeting untuk menghentikan penantian dulu."; return; }
+  if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  addTranscript("erza", q, {source:"erza"});
+  await syncTranscript();
+  var canLive = !!(state.liveMode && sb && state.user && state.meetingActive && state.meetingId);
+  if(canLive){
+    await handleLiveQuestion(q);
+    return;
+  }
+  if(state.liveMode && !canLive){
+    showAlert("liveAlert","warn","Mode Live tidak bisa dipakai untuk pertanyaan ini karena syaratnya belum lengkap. Jawaban berikut adalah jawaban lokal dan ditandai sebagai jawaban lokal.");
+    if(typeof updateLiveUI==="function"){ updateLiveUI(); }
+  }
+  await doLocalAnswer(q);
 }
 $("askBtn").addEventListener("click", function(){
   var v=$("questionInput").value; $("questionInput").value="";
   handleQuestion(v,"ketik");
+});
+$("liveToggleBtn").addEventListener("click", async function(){
+  showAlert("liveAlert","","");
+  if(state.liveMode){
+    state.liveMode=false;
+    state.liveContinueRequested=true;
+    updateLiveUI();
+    $("speakingStatus").textContent="Mode Live dinonaktifkan. Pertanyaan berikutnya akan dijawab persona lokal dengan label jawaban lokal.";
+    return;
+  }
+  if(!sb){ showAlert("liveAlert","err","Mode Live belum bisa diaktifkan karena library Supabase gagal dimuat. Meeting lokal tetap berjalan."); return; }
+  if(!state.user){ showAlert("liveAlert","warn","Mode Live hanya bisa aktif setelah kamu masuk Supabase. Isi formulir masuk di atas dulu, lalu mulai meeting, lalu aktifkan lagi Mode Live."); return; }
+  if(!state.meetingActive){ showAlert("liveAlert","warn","Mode Live hanya bisa aktif saat meeting sedang berjalan. Klik Mulai Meeting dulu, lalu aktifkan Mode Live."); return; }
+  if(!state.meetingId){
+    await createMeetingRow();
+    if(!state.meetingId){ showAlert("liveAlert","err","Mode Live belum bisa aktif karena baris meeting di Supabase belum terbentuk. Periksa pesan sinkron di atas lalu coba lagi. Meeting lokal tetap berjalan."); updateLiveUI(); return; }
+  }
+  state.liveMode=true;
+  updateLiveUI();
+  showAlert("liveAlert","ok","Mode Live aktif untuk meeting ini. Beri tahu Budi di chat akun utama dan Agent 2 di chat akun keduanya untuk memantau meeting ini sekarang. Pertanyaan berikutnya akan menunggu jawaban mereka lewat Supabase.");
+  $("speakingStatus").textContent="Mode Live aktif. Pertanyaan berikutnya akan dikirim ke Budi dan Agent 2 lewat Supabase.";
+});
+$("liveContinueBtn").addEventListener("click", function(){
+  state.liveContinueRequested=true;
+  $("speakingStatus").textContent="Penantian live dihentikan oleh Erza. Jawaban yang sudah masuk tetap dibacakan sampai selesai, lalu meeting lanjut.";
+});
+$("liveLocalBtn").addEventListener("click", function(){
+  if(state.liveTimeoutResolve){ var r=state.liveTimeoutResolve; state.liveTimeoutResolve=null; r("local"); }
+});
+$("liveSkipBtn").addEventListener("click", function(){
+  if(state.liveTimeoutResolve){ var r2=state.liveTimeoutResolve; state.liveTimeoutResolve=null; r2("skip"); }
 });
 $("questionInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("askBtn").click(); } });
 
@@ -669,7 +897,7 @@ function buildMinutes(){
   lines.push("NOTULEN MEETING MANDIRI");
   lines.push("Waktu mulai: "+startStr);
   lines.push("Waktu selesai: "+endStr);
-  lines.push("Peserta: Erza (Kamu), Budi (Manajer), Sari (Sales), Dimas (Konten), Raka (Riset), Nadia (Admin)");
+  lines.push("Peserta: Erza (Kamu), Budi (Manajer), Agent 2 (Peserta Live via Supabase), Sari (Sales), Dimas (Konten), Raka (Riset), Nadia (Admin)");
   lines.push("Sumber data laporan: Snapshot Kantor AI per 2 Des 2026 (status bisa berubah setelah tanggal snapshot)");
   lines.push("");
   lines.push("RINGKASAN:");
@@ -693,13 +921,24 @@ function buildMinutes(){
   lines.push("");
   lines.push("TRANSKRIP:");
   if(state.transcript.length){
-    state.transcript.forEach(function(e){ lines.push("["+e.speaker+" - "+e.role+"] "+e.text); });
+    state.transcript.forEach(function(e){
+      var suffix="";
+      if(e.source==="live") suffix=" (Live via Supabase)";
+      else if(e.source==="local") suffix=" (jawaban lokal)";
+      lines.push("["+e.speaker+" - "+e.role+suffix+"] "+e.text);
+    });
   } else { lines.push("(Tidak ada transkrip tercatat.)"); }
   return lines.join("\n");
 }
 $("endBtn").addEventListener("click", async function(){
   if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  state.liveWaiting=false; state.liveContinueRequested=true;
+  if(state.liveTimeoutResolve){ var rr=state.liveTimeoutResolve; state.liveTimeoutResolve=null; rr("skip"); }
+  state.liveMode=false;
   state.meetingActive=false; state.ended=true; setSpeaking(null);
+  var lw=$("liveWaitingBox"); if(lw) lw.classList.add("hidden");
+  var lt=$("liveTimeoutBox"); if(lt) lt.classList.add("hidden");
+  if(typeof updateLiveUI==="function"){ updateLiveUI(); }
   $("liveBadge").classList.remove("on"); $("liveText").textContent="Selesai";
   $("startBtn").disabled=false; $("endBtn").disabled=true;
   var minutes=buildMinutes();
@@ -731,6 +970,7 @@ $("copyBtn").addEventListener("click", async function(){
 });
 
 initAuth();
+updateLiveUI();
 renderAI();
 </script>
 </body>
