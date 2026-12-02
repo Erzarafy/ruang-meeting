@@ -8,152 +8,198 @@
 <title>Ruang Meeting Mandiri</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+
 :root{
-  --bg:#f4f5f1; --surface:#ffffff; --surface2:#eef1ec; --ink:#18211c; --muted:#5b6b62; --line:#dde3dc;
-  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e0f2ef;
-  --warn-bg:#fff7e6; --warn-ink:#7a4a00; --warn-line:#f0d48a;
-  --err-bg:#fef2f2; --err-ink:#7f1d1d; --err-line:#fecaca;
-  --ok-bg:#ecfdf5; --ok-ink:#065f46; --ok-line:#a7f3d0;
-  --video-bg:#111a17; --video-tile:#1d2a25; --video-ink:#eef4f1;
-  --shadow:0 10px 30px rgba(20,35,28,.08);
-  --radius:18px;
+  --bg:#e9ebe6; --surface:#ffffff; --surface2:#f0f1ec; --ink:#131a16; --muted:#5c6a61; --line:#d7dcd3;
+  --accent:#0b6b5e; --accent-strong:#084f45; --accent-ink:#ffffff; --accent-soft:#e2efec;
+  --warn-bg:#fff6dd; --warn-ink:#6b4a00; --warn-line:#e3c96a;
+  --err-bg:#fdf0ef; --err-ink:#7c1d18; --err-line:#efb3ae;
+  --ok-bg:#e7f5ee; --ok-ink:#0a5c3f; --ok-line:#9fd3b6;
+  --stage:#101613; --stage2:#171f1a; --tile:#1e2a22; --stage-ink:#edf2ee; --stage-muted:#9db0a3;
+  --shadow:0 1px 2px rgba(16,24,20,.06),0 8px 24px rgba(16,24,20,.06);
+  --radius:10px;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#0e1411; --surface:#171f1b; --surface2:#1e2924;
-    --ink:#e9efec; --muted:#9db0a5; --line:#2a3a32;
-    --accent:#2dd4bf; --accent-ink:#06201c; --accent-soft:#12332e;
-    --warn-bg:#2a2110; --warn-ink:#fcd34d; --warn-line:#6b5416;
-    --err-bg:#2d1616; --err-ink:#fca5a5; --err-line:#6b2323;
-    --ok-bg:#0f2a22; --ok-ink:#6ee7b7; --ok-line:#1f5c48;
-    --video-bg:#0a0f0d; --video-tile:#16211d; --video-ink:#eef4f1;
-    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --bg:#0b0f0c; --surface:#151b17; --surface2:#1b231e;
+    --ink:#e8ede9; --muted:#9aaca0; --line:#2a352d;
+    --accent:#35c4a8; --accent-strong:#35c4a8; --accent-ink:#06231d; --accent-soft:#122e28;
+    --warn-bg:#2b2210; --warn-ink:#f2cd6b; --warn-line:#6d5716;
+    --err-bg:#2e1715; --err-ink:#f3a49d; --err-line:#6e2a24;
+    --ok-bg:#10281e; --ok-ink:#6fd3a3; --ok-line:#1e5c3e;
+    --stage:#070a08; --stage2:#0d120e; --tile:#16211a; --stage-ink:#edf2ee; --stage-muted:#8fa398;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
   }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit}
 button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:40px}
-a{color:var(--accent)}
-.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 48px}
-.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
-.top h1{font-family:"Fraunces",serif;font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:800}
-.top p{margin:8px 0 0;color:var(--muted);max-width:680px;font-size:15px}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;white-space:nowrap}
-.dot{width:9px;height:9px;border-radius:50%;background:#94a39a;flex:none}
-.dot.on{background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.18)}
-.dot.err{background:#ef4444}
-.grid-main{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
-@media(max-width:960px){.grid-main{grid-template-columns:1fr}}
+a{color:var(--accent);font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+/* Header: ringkas, bukan hero */
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between;padding:22px 2px 14px}
+.top h1{font-size:22px;line-height:1.15;margin:0;letter-spacing:-.01em;font-weight:800}
+.top p{margin:5px 0 0;color:var(--muted);max-width:640px;font-size:13.5px}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#94a39a;flex:none}
+.dot.on{background:#12a150;box-shadow:0 0 0 4px rgba(18,161,80,.16)}
+.dot.err{background:#d92d20}
+/* Navigasi 3 halaman: segmented control lengket */
+.pagenav{position:sticky;top:10px;z-index:40;display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--shadow);margin-bottom:16px}
+.pagenav button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:8px;padding:10px 8px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.pagenav button .n{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
+.pagenav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.pagenav button[aria-selected="true"] .n{border-color:transparent;background:rgba(127,127,127,.25);color:inherit}
+.pagenav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:560px){.pagenav button{font-size:13px;gap:5px}.pagenav button .n{display:none}}
+.page{display:none}
+.page.active{display:block}
+.page-head{margin:2px 2px 14px}
+.page-head h2{font-size:19px;margin:0;letter-spacing:-.01em}
+.page-head p{margin:3px 0 0;color:var(--muted);font-size:13.5px;max-width:680px}
+.lobi-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:760px){.lobi-grid{grid-template-columns:1fr}}
+/* Kartu: tegas, tanpa bayangan tebal */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .card-pad{padding:18px}
-.card h2{margin:0 0 6px;font-size:17px}
-.card h3{margin:18px 0 8px;font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.card h2{margin:0 0 6px;font-size:16px;letter-spacing:-.01em}
+.card h3{margin:18px 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .card p.small{color:var(--muted);font-size:13.5px;margin:4px 0 0}
-.syncbar{padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.syncbar{padding:13px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .syncbar strong{font-size:14px}
 .sync-msg{font-size:13.5px;color:var(--muted)}
 .sync-msg.err{color:var(--err-ink)}
-.pill{display:inline-flex;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--surface2)}
+.pill{display:inline-flex;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--surface2)}
 .pill.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
 .pill.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
 .auth-grid{display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;margin-top:12px}
 @media(max-width:700px){.auth-grid{grid-template-columns:1fr}}
 label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
-input[type="email"],input[type="password"],input[type="text"],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+input[type="email"],input[type="password"],input[type="text"],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 textarea{resize:vertical}
-.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
-.btn:hover{filter:brightness(.98)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px}
+.btn:hover{border-color:var(--muted)}
 .btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
 .btn-dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn-danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-sm{min-height:40px;padding:8px 14px;font-size:14px}
-.video-shell{background:var(--video-bg);border-radius:20px;padding:14px;color:var(--video-ink)}
+.btn-danger{background:#b42318;color:#fff;border-color:#b42318}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-sm{min-height:40px;padding:8px 14px;font-size:13.5px}
+/* Panggung meeting: gelap penuh, seperti aplikasi meeting beneran */
+.video-shell{background:var(--stage);border-radius:14px;padding:16px;color:var(--stage-ink);border:1px solid #223028}
 .video-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.video-head strong{font-size:14px;letter-spacing:.02em}
-.live{display:inline-flex;gap:7px;align-items:center;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
-.live i{width:8px;height:8px;border-radius:50%;background:#64748b;display:block}
-.live.on i{background:#f87171;animation:pulse 1.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(248,113,113,.5)}100%{box-shadow:0 0 0 7px rgba(248,113,113,0)}}
+.video-head strong{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--stage-muted);font-weight:700}
+.video-head #clock{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--stage-muted)}
+.live{display:inline-flex;gap:7px;align-items:center;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--stage-ink)}
+.live i{width:8px;height:8px;border-radius:50%;background:#5b6b60;display:block}
+.live.on i{background:#f04438;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(240,68,56,.5)}100%{box-shadow:0 0 0 7px rgba(240,68,56,0)}}
+@media (prefers-reduced-motion: reduce){.live.on i{animation:none}}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}}
-.tile{position:relative;background:var(--video-tile);border:2px solid transparent;border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px}
-.tile.speaking{border-color:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.25)}
+@media(max-width:640px){.tiles{grid-template-columns:1fr 1fr}.tile[data-member="erza"]{grid-column:1/-1}.tile{aspect-ratio:auto;min-height:168px;padding:12px 8px 30px}.tile .avatar{width:42px;height:42px;font-size:15px;margin-bottom:6px}.tile .role{font-size:11px}}
+.tile{position:relative;background:var(--tile);border:2px solid transparent;border-radius:10px;overflow:hidden;aspect-ratio:16/10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px}
+.tile.speaking{border-color:#35c4a8}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
 .tile video.on{display:block}
-.avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;margin-bottom:8px;flex:none;position:relative;z-index:1}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;margin-bottom:8px;flex:none;position:relative;z-index:1}
 .tile .name{font-weight:700;font-size:14.5px;position:relative;z-index:1}
-.tile .role{font-size:12.5px;opacity:.75;position:relative;z-index:1}
-.tile .mic{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(0,0,0,.45);z-index:2}
+.tile .role{font-size:12px;color:var(--stage-muted);position:relative;z-index:1}
+.tile .mic{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#e6ede8;z-index:2}
 .tile .camoff{position:relative;z-index:1}
-.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.controls .btn{flex:1 1 auto}
-.statusline{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-size:14px}
-.statusline strong{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
-.qrow{display:flex;gap:10px;margin-top:12px}
-.qrow input{flex:1}
+.tile .live-tag{position:absolute;right:10px;top:10px;font-size:10px;font-weight:700;letter-spacing:.05em;padding:3px 7px;border-radius:999px;background:#5b4a8a;color:#fff;z-index:2}
+.tile.agent2-tile{border-style:dashed;border-color:rgba(255,255,255,.28)}
+/* Bar kontrol di bawah panggung */
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.controls .btn{flex:1 1 auto;background:#1c2620;color:#edf2ee;border-color:#2c3a31}
+.controls .btn:hover{border-color:#4a5d50}
+.controls .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.controls .btn-danger{background:#b42318;color:#fff;border-color:#b42318}
+.statusline{margin-top:12px;padding:11px 13px;border-radius:8px;background:var(--stage2);border:1px solid #26332a;font-size:14px;color:var(--stage-ink)}
+.statusline strong{display:block;font-size:11px;color:var(--stage-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.qrow{display:flex;gap:8px;margin-top:12px}
+.qrow input{flex:1;background:#1c2620;border-color:#2c3a31;color:#edf2ee}
+.qrow input::placeholder{color:#7d8f83}
+.qrow .btn{background:#edf2ee;color:#131a16;border-color:#edf2ee}
 @media(max-width:560px){.qrow{flex-direction:column}.qrow .btn{width:100%}}
-.transcript{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-top:8px;padding-right:4px}
-.msg{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
-.msg-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
-.msg-head strong{font-size:14px}
-.msg-head span{font-size:12px;color:var(--muted)}
+.video-shell .btn-dark{background:#edf2ee;color:#131a16;border-color:#edf2ee}
+.live-box{margin-top:14px;padding:14px;border-radius:10px;border:1px solid #26332a;background:var(--stage2);color:var(--stage-ink)}
+.live-box strong{font-size:14px}
+.live-box p{font-size:13.5px;color:var(--stage-muted);margin:6px 0 0}
+.live-box input{background:#101613;border-color:#2c3a31;color:#edf2ee}
+.live-box input::placeholder{color:#7d8f83}
+.live-box .sync-msg{color:var(--stage-muted)}
+.waiting{margin-top:10px;padding:11px 13px;border-radius:8px;background:#2b2210;color:#f2cd6b;border:1px solid #6d5716;font-size:14px;font-weight:600}
+/* Transkrip */
+.transcript{max-height:460px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-right:4px}
+.msg{border:1px solid var(--line);border-radius:8px;padding:11px 13px;background:var(--surface)}
+.msg-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:3px}
+.msg-head strong{font-size:13.5px}
+.msg-head span{font-size:12px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
 .msg p{margin:0;font-size:14.5px;white-space:pre-wrap}
 .msg.erza{border-color:var(--accent);background:var(--accent-soft)}
-.empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center;font-size:14px}
-.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.list li{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface)}
+.msg.budi-live{border-color:var(--accent)}
+.msg.agent2-live{border-color:#8b7bb8}
+.msg.local-answer{border-style:dashed;opacity:.96}
+.msg.peer-chat{border-left:3px solid #b07d2b}
+.live-badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:6px}
+.live-badge.real{background:var(--accent);color:#fff}
+.live-badge.agent2{background:#5b4a8a;color:#fff}
+.live-badge.local{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.live-badge.peer{background:#96650f;color:#fff}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);text-align:center;font-size:14px}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.list li{border:1px solid var(--line);border-radius:8px;padding:11px 12px;background:var(--surface)}
 .list li strong{font-size:14px;display:block}
 .list li span{font-size:13px;color:var(--muted);display:block;margin-top:2px}
-.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);margin-right:6px}
-.tag.high{background:var(--err-bg);color:var(--err-ink);border-color:var(--err-line)}
-.tag.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
-.tag.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
-.agenda{list-style:decimal;padding-left:20px;margin:8px 0 0;color:var(--ink);font-size:14.5px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);margin-right:6px}
+.agenda{list-style:decimal;padding-left:20px;margin:8px 0 0;font-size:14.5px}
 .agenda li{margin:6px 0}
-.minutes{white-space:pre-wrap;font-size:14.5px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:120px}
+.minutes{white-space:pre-wrap;font-size:14px;font-family:"IBM Plex Mono",monospace;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:14px;min-height:120px}
 .hidden{display:none !important}
-.alert{padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px;border:1px solid}
+.alert{padding:12px 14px;border-radius:8px;font-size:14px;margin-top:12px;border:1px solid}
 .alert.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
 .alert.err{background:var(--err-bg);color:var(--err-ink);border-color:var(--err-line)}
 .alert.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
+.video-shell .alert.warn{background:#2b2210;color:#f2cd6b;border-color:#6d5716}
+.video-shell .alert.err{background:#2e1715;color:#f3a49d;border-color:#6e2a24}
+.video-shell .alert.ok{background:#10281e;color:#6fd3a3;border-color:#1e5c3e}
 .form-row{display:grid;grid-template-columns:1fr 130px auto;gap:8px}
 @media(max-width:560px){.form-row{grid-template-columns:1fr}}
-.footer-note{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
-.kicker{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-.msg.budi-live{border-color:#0f766e;background:#ecfdf5}
-.msg.agent2-live{border-color:#7c3aed;background:#f5f3ff}
-@media (prefers-color-scheme: dark){.msg.budi-live{background:#0f2a22;border-color:#2dd4bf}.msg.agent2-live{background:#241a3d;border-color:#a78bfa}}
-.msg.local-answer{border-style:dashed;opacity:.96}
-.live-badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:6px}
-.live-badge.real{background:#0f766e;color:#fff}
-.live-badge.agent2{background:#7c3aed;color:#fff}
-.live-badge.local{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
-.budi-live-box,.live-box{margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface2)}
-.budi-live-box strong,.live-box strong{font-size:14px}
-.budi-live-box p,.live-box p{font-size:13.5px;color:var(--muted);margin:6px 0 0}
-.waiting{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);font-size:14px;font-weight:600}
-.tile.agent2-tile{border-style:dashed;border-color:rgba(167,139,250,.55)}
-.tile .live-tag{position:absolute;right:10px;top:10px;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:#7c3aed;color:#fff;z-index:2}
-.msg.peer-chat{box-shadow:inset 0 0 0 1px rgba(180,83,9,.35)}
-.live-badge.peer{background:#b45309;color:#fff}
-.discuss-row{display:flex;gap:10px;margin-top:12px}
+.footer-note{margin-top:20px;color:var(--muted);font-size:12.5px;text-align:center}
+.discuss-row{display:flex;gap:8px;margin-top:12px}
 .discuss-row input{flex:1}
 @media(max-width:560px){.discuss-row{flex-direction:column}.discuss-row .btn{width:100%}}
+.budi-live-box,.live-box{margin-top:14px}
+.pill.job-antre{background:#e6e9f2;color:#2f3a6e;border-color:#c3cbE4}
+.pill.job-proses{background:#fdeeda;color:#8a4b0f;border-color:#f2cf9a}
+.pill.job-selesai{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
+.pill.job-gagal{background:var(--err-bg);color:var(--err-ink);border-color:var(--err-line)}
+@media (prefers-color-scheme: dark){.pill.job-antre{background:#1d2340;color:#aab6e8;border-color:#3a467a}.pill.job-proses{background:#3a2408;color:#f5bc72;border-color:#8a5a16}}
+.sql-box{background:#0d120e;color:#cfe0d4;border-radius:8px;padding:14px;overflow:auto;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:340px;font-family:"IBM Plex Mono",monospace}
+.job-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:640px){.job-form{grid-template-columns:1fr}}
+.job-form .full{grid-column:1/-1}
+.result-card{border:1px solid var(--ok-line);background:var(--ok-bg);border-radius:8px;padding:14px}
+.result-card.missing{border-color:var(--warn-line);background:var(--warn-bg)}
+.result-card h3{margin:0 0 6px;font-size:15px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.result-url{word-break:break-all;font-size:12.5px;font-family:"IBM Plex Mono",monospace}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div>
-      <div class="kicker">Di luar frame Muse - tab Chrome biasa</div>
       <h1>Ruang Meeting Mandiri</h1>
-      <p>Meeting bertiga saja: Erza, Budi, dan Agent 2. Meeting selalu dimulai dari Erza: aktifkan mikrofon atau ketik pertanyaanmu, sebut nama yang kamu tuju, dan Budi atau Agent 2 menjawab lewat Mode Live (Supabase). Di luar pertanyaanmu mereka diam dan menunggu dipanggil. Keduanya juga bisa saling menanggapi satu sama lain, dan Erza bisa memicu diskusi berdua mereka dari panel Mode Live.</p>
+      <p>Meeting bertiga: kamu yang membuka dan memimpin, Budi dan Agent 2 menjawab hanya saat dipanggil namanya. Tiga halaman: siapkan koneksi di Lobi, bicara di Ruang Meeting, lalu kelola tugas dan hasil di halaman ketiga. Buka halaman ini sebagai tab Chrome biasa agar kamera dan mikrofon bisa diizinkan.</p>
     </div>
     <div class="badge"><span class="dot" id="syncDot"></span><span id="syncBadge">Sinkron: memeriksa sesi...</span></div>
   </div>
@@ -180,7 +226,17 @@ textarea{resize:vertical}
     <p class="small" style="margin-top:10px">Catatan jembatan: halaman ini menulis ke tabel <strong>public.meetings</strong> di proyek Muse PLUS. Bila tabel belum dibuat lewat SQL di dashboard Supabase, penulisan akan gagal dan pesan errornya tampil jelas di sini, tetapi meeting lokal tidak ikut gagal.</p>
   </section>
 
-  <div class="grid-main">
+  <nav class="pagenav" aria-label="Halaman meeting">
+    <button type="button" data-goto="lobi" aria-selected="true"><span class="n">1</span>Lobi</button>
+    <button type="button" data-goto="meeting" aria-selected="false"><span class="n">2</span>Ruang Meeting</button>
+    <button type="button" data-goto="tugas" aria-selected="false"><span class="n">3</span>Tugas &amp; Hasil</button>
+  </nav>
+  <main id="pagesRoot">
+    <section class="page active" id="page-lobi" aria-label="Lobi"></section>
+    <section class="page" id="page-meeting" aria-label="Ruang Meeting"></section>
+    <section class="page" id="page-tugas" aria-label="Tugas dan Hasil"></section>
+  </main>
+  <div class="grid-main" id="staging" hidden>
     <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
       <!-- VIDEO -->
       <section class="video-shell" aria-label="Grid video meeting">
@@ -217,8 +273,8 @@ textarea{resize:vertical}
             <strong>Mode Live: Budi dan Agent 2</strong>
             <span class="pill warn" id="livePill">Nonaktif</span>
           </div>
-          <p>Mode Live bekerja bila Erza memberi tahu Budi di chat akun utama dan Agent 2 di chat akun keduanya untuk ikut memantau meeting ini. Kedua agen membaca pertanyaan dari Supabase dan menulis jawaban balik ke tabel yang sama, yaitu public.meeting_messages. Jeda jawaban biasanya beberapa detik sampai sekitar satu menit, bukan seketika seperti bicara langsung. Mode ini hanya bisa aktif bila kamu sudah masuk Supabase dan meeting sedang berjalan. Tanpa Mode Live, Budi dan Agent 2 tidak bisa menjawab dari halaman ini: mereka hanya merespons pertanyaanmu lewat tabel Supabase saat Mode Live aktif dan mereka sedang memantau.</p>
-          <p>Budi dan Agent 2 juga bisa ngobrol satu sama lain di meeting ini, bukan hanya menjawab Erza. Selama Mode Live aktif, halaman terus memeriksa tabel tiap 2 detik di luar giliran pertanyaan Erza: pesan baru dari salah satu agen, termasuk tanggapan atas pesan agen lainnya, otomatis tampil di transkrip dengan label antar-agent dan dibacakan dengan suara agen tersebut. Agar mereka mulai berdiskusi, beri tahu keduanya di chat Muse masing-masing untuk saling menanggapi lewat tabel yang sama, atau picu langsung dari tombol diskusi di bawah ini.</p>
+          <p>Mode Live bekerja bila Erza memberi tahu Budi di chat akun utama dan Agent 2 di chat akun keduanya untuk ikut memantau meeting ini. Kedua agen membaca pertanyaan dari Supabase dan menulis jawaban balik ke tabel yang sama, yaitu public.meeting_messages. Jeda jawaban biasanya beberapa detik sampai sekitar satu menit, bukan seketika seperti bicara langsung. Mode ini hanya bisa aktif bila kamu sudah masuk Supabase dan meeting sedang berjalan. Tanpa Mode Live, Budi dan Agent 2 tidak bisa menjawab dari halaman ini: mereka hanya merespons pertanyaanmu lewat tabel Supabase saat Mode Live aktif dan mereka sedang memantau. Jawaban tampil di transkrip dan dibacakan bila TTS tersedia; hasil kerja (gambar, video, atau dokumen) hanya dianggap terkirim bila ada tautan hasil yang bisa dibuka di panel Hasil Agen, bukan sekadar klaim teks agen.</p>
+          <p>Budi dan Agent 2 juga bisa ngobrol satu sama lain di meeting ini, bukan hanya menjawab Erza. Selama Mode Live aktif, halaman memeriksa tabel tiap 1 detik dan juga mendengarkan Supabase Realtime sebagai jalur dorong utama di luar giliran pertanyaan Erza: pesan baru dari salah satu agen, termasuk tanggapan atas pesan agen lainnya, otomatis tampil di transkrip dengan label antar-agent dan dibacakan bila TTS tersedia dengan suara agen tersebut. Bila Realtime tidak tersedia, polling 1 detik tetap berjalan sebagai cadangan. Agar mereka mulai berdiskusi, beri tahu keduanya di chat Muse masing-masing untuk saling menanggapi lewat tabel yang sama, atau picu langsung dari tombol diskusi di bawah ini.</p>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
             <button class="btn btn-primary btn-sm" type="button" id="liveToggleBtn">Aktifkan Mode Live: Budi dan Agent 2</button>
           </div>
@@ -248,8 +304,58 @@ textarea{resize:vertical}
       <!-- TRANSKRIP -->
       <section class="card card-pad">
         <h2>Transkrip meeting</h2>
-        <p class="small">Setiap giliran bicara selesai, transkrip diperbarui di halaman ini dan, bila sudah masuk, langsung ditulis ke kolom transcript di Supabase.</p>
+        <p class="small">Setiap giliran bicara selesai, transkrip diperbarui di halaman ini dan, bila sudah masuk, langsung ditulis ke kolom transcript di Supabase. Jawaban tampil di transkrip dan dibacakan bila TTS tersedia; hasil kerja hanya dianggap terkirim bila ada tautan yang bisa dibuka di panel Hasil Agen di bawah.</p>
         <div class="transcript" id="transcriptBox"><div class="empty">Belum ada transkrip. Transkrip akan muncul di sini setelah meeting dimulai.</div></div>
+      </section>
+
+      <!-- HASIL AGEN -->
+      <section class="card card-pad" id="resultsCard">
+        <h2>Hasil Agen</h2>
+        <p class="small">Bukti hasil, bukan klaim teks. Tugas yang ditandai selesai oleh agen tampil di sini. Hasil hanya dianggap terkirim bila ada tautan http/https yang bisa kamu buka. Bila agen menandai selesai tanpa tautan, panel ini menampilkannya secara jujur sebagai belum menyertakan tautan.</p>
+        <div id="resultsBox" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"><div class="empty">Belum ada tugas berstatus selesai. Hasil akan muncul setelah ada tugas di panel Tugas Antar Agen yang berstatus selesai.</div></div>
+      </section>
+
+      <!-- TUGAS ANTAR AGEN -->
+      <section class="card card-pad" id="jobsCard">
+        <h2>Tugas Antar Agen (agent_jobs)</h2>
+        <p class="small">Tahap C: fondasi supaya naskah dan brief tidak lagi lewat kurir manual. Buat tugas di sini, tugas tertulis ke tabel <strong>public.agent_jobs</strong> di Supabase dengan status awal <strong>antre</strong> dan pembuat <strong>Erza</strong> (kolom created_by). Naskah dan arahan tersimpan sebagai jsonb di kolom <strong>payload</strong>. Budi atau Agent 2 mengambilnya dari tabel itu, memperbarui status menjadi proses, lalu selesai atau gagal, dan wajib mengisi <strong>result_url</strong> serta <strong>result_note</strong> saat selesai. Tanpa tautan hasil yang bisa dibuka, hasil belum dianggap terkirim.</p>
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-weight:700">SQL penyiapan tabel agent_jobs (salin ke SQL Editor Supabase)</summary>
+          <p class="small" style="margin-top:8px">Jalankan SQL ini sekali di dashboard Supabase proyek Muse PLUS (SQL Editor). Bila tabel meeting_messages atau agent_jobs sudah ada di publikasi Realtime, baris alter publication terakhir bisa dilewati.</p>
+          <pre class="sql-box" id="jobSqlText">create table if not exists public.agent_jobs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_by text not null,
+  assigned_to text not null,
+  kind text not null default 'lainnya',
+  title text not null,
+  payload jsonb not null default '{}'::jsonb,
+  status text not null default 'antre' check (status in ('antre', 'proses', 'selesai', 'gagal')),
+  result_url text,
+  result_note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.agent_jobs enable row level security;
+create policy "agent_jobs select for authenticated" on public.agent_jobs for select to authenticated using (true);
+create policy "agent_jobs insert for authenticated" on public.agent_jobs for insert to authenticated with check (true);
+create policy "agent_jobs update for authenticated" on public.agent_jobs for update to authenticated using (true) with check (true);
+alter publication supabase_realtime add table public.agent_jobs;
+alter publication supabase_realtime add table public.meeting_messages;</pre>
+          <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-sm" type="button" id="copySqlBtn">Salin SQL agent_jobs</button><span class="sync-msg" id="copySqlMsg"></span></div>
+        </details>
+        <form id="jobForm" class="job-form">
+          <div class="full"><label for="jobTitle">Judul tugas</label><input type="text" id="jobTitle" placeholder="Contoh: Buat video WebGampang dari naskah ini" required></div>
+          <div class="full"><label for="jobBrief">Naskah / brief lengkap</label><textarea id="jobBrief" rows="5" placeholder="Tulis naskah atau brief lengkap yang harus dikerjakan agen tujuan. Teks ini tersimpan sebagai naskah di kolom payload (jsonb) agent_jobs." required></textarea></div>
+          <div class="full"><label for="jobArahan">Arahan untuk agen</label><textarea id="jobArahan" rows="2" placeholder="Arahan pengerjaan, misalnya gaya, durasi, format keluaran, atau batas waktu. Tersimpan sebagai arahan di kolom payload yang sama. Boleh dikosongkan."></textarea></div>
+          <div><label for="jobTarget">Ditujukan ke</label><select id="jobTarget"><option value="Agent 2">Agent 2</option><option value="Budi">Budi</option></select></div>
+          <div><label for="jobDeliverable">Jenis hasil</label><select id="jobDeliverable"><option value="video">Video</option><option value="gambar">Gambar</option><option value="dokumen">Dokumen</option><option value="teks">Teks</option><option value="lainnya">Lainnya</option></select></div>
+          <div class="full" style="display:flex;align-items:end;gap:10px"><button class="btn btn-primary" type="submit" id="jobSubmitBtn" style="width:100%">Kirim Tugas ke agent_jobs</button></div>
+        </form>
+        <div id="jobAlert"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px"><h3 style="margin:0">Tugas terbaru</h3><button class="btn btn-sm" type="button" id="jobsRefreshBtn">Muat Ulang Tugas</button></div>
+        <p class="small">Daftar ini memuat 20 tugas terbaru dari tabel agent_jobs. Daftar diperbarui saat panel dibuka, setelah tugas dibuat, lewat Realtime, dan berkala selama Mode Live aktif.</p>
+        <ul class="list" id="jobList" style="margin-top:10px"><li><span>Belum ada tugas dimuat. Masuk Supabase dulu, lalu daftar tugas akan dibaca dari agent_jobs.</span></li></ul>
       </section>
 
       <!-- NOTULEN -->
@@ -318,7 +424,8 @@ var state = {
   recognition:null, isListening:false, wantListening:false, speechBuffer:"", recFailStreak:0, speechQueueRunning:false, ended:false,
   liveMode:false, liveWaiting:false, liveContinueRequested:false,
   livePendingQuestion:null, liveTimeoutResolve:null, liveQuestionAt:null,
-  liveSeenIds:{}, livePollTimer:null, livePollBusy:false, liveSpeakChain:null
+  liveSeenIds:{}, livePollTimer:null, livePollBusy:false, liveSpeakChain:null,
+  jobs:[], jobsBusy:false, jobsPollTimer:null, realtimeChannel:null
 };
 
 var sb = null;
@@ -385,7 +492,7 @@ function updateLiveUI(){
     pill.className="pill ok"; pill.textContent="Aktif, Budi dan Agent 2 live";
     btn.textContent="Nonaktifkan Mode Live";
     btn.disabled=false;
-    st.textContent="Mode Live aktif. Pertanyaan berikutnya akan dikirim ke tabel meeting_messages dan halaman menunggu jawaban Budi atau Agent 2. Di luar giliran pertanyaan, halaman juga terus memantau pesan antar-agent: tanggapan Budi ke Agent 2 atau sebaliknya akan tampil dan dibacakan otomatis. Pastikan kamu sudah memberi tahu kedua agen di chat Muse masing masing untuk memantau meeting ini dan saling menanggapi lewat tabel yang sama.";
+    st.textContent="Mode Live aktif (polling 1 detik + Supabase Realtime sebagai dorongan utama, polling tetap jadi cadangan bila Realtime gagal). Pertanyaan berikutnya akan dikirim ke tabel meeting_messages dan halaman menunggu jawaban Budi atau Agent 2. Jawaban tampil di transkrip dan dibacakan bila TTS tersedia; hasil kerja hanya dianggap terkirim bila ada tautan yang bisa dibuka di panel Hasil Agen, bukan sekadar klaim teks. Di luar giliran pertanyaan, halaman juga terus memantau pesan antar-agent: tanggapan Budi ke Agent 2 atau sebaliknya akan tampil dan dibacakan bila TTS tersedia. Pastikan kamu sudah memberi tahu kedua agen di chat Muse masing masing untuk memantau meeting ini dan saling menanggapi lewat tabel yang sama.";
     st.className="sync-msg";
   } else {
     pill.className="pill warn"; pill.textContent="Nonaktif";
@@ -464,6 +571,8 @@ async function createMeetingRow(){
     setSyncUI();
     if(typeof updateLiveUI==="function"){ updateLiveUI(); }
     $("syncMsg").textContent = "Baris meeting berhasil dibuat di Supabase dengan status berlangsung. ID: "+state.meetingId+". Transkrip akan diperbarui realtime.";
+    if(typeof fetchJobs==="function"){ fetchJobs(); }
+    if(state.liveMode && typeof subscribeRealtime==="function"){ subscribeRealtime(); }
   }catch(err){
     showAlert("authAlert","err", explainSupabaseError(err,"membuat baris meeting"));
     $("syncMsg").textContent = explainSupabaseError(err,"membuat baris meeting");
@@ -653,12 +762,45 @@ async function pollLiveInbox(){
   }
   state.livePollBusy=false;
 }
+function subscribeRealtime(){
+  if(!sb || !state.meetingId || state.realtimeChannel) return;
+  try{
+    var ch = sb.channel("meeting-"+state.meetingId);
+    ch.on("postgres_changes", {event:"INSERT", schema:"public", table:"meeting_messages", filter:"meeting_id=eq."+state.meetingId}, function(){
+      try{ pollLiveInbox(); }catch(e){}
+    });
+    ch.on("postgres_changes", {event:"*", schema:"public", table:"agent_jobs"}, function(){
+      try{ fetchJobs(); }catch(e){}
+    });
+    ch.subscribe(function(status){
+      if(status==="CHANNEL_ERROR" || status==="TIMED_OUT" || status==="CLOSED"){
+        console.warn("Supabase Realtime tidak tersedia untuk meeting ini, polling 1 detik tetap berjalan sebagai cadangan. Status:", status);
+      }
+    });
+    state.realtimeChannel = ch;
+  }catch(e){
+    console.warn("Gagal berlangganan Supabase Realtime, polling 1 detik tetap berjalan.", e);
+    state.realtimeChannel = null;
+  }
+}
+function unsubscribeRealtime(){
+  if(state.realtimeChannel && sb){
+    try{ sb.removeChannel(state.realtimeChannel); }catch(e){ try{ state.realtimeChannel.unsubscribe(); }catch(_e){} }
+  }
+  state.realtimeChannel = null;
+}
 function startLivePolling(){
   if(state.livePollTimer) return;
-  state.livePollTimer=setInterval(pollLiveInbox, 2000);
+  state.livePollTimer=setInterval(pollLiveInbox, 1000);
+  if(!state.jobsPollTimer){
+    state.jobsPollTimer=setInterval(function(){ if(state.liveMode){ fetchJobs(); } }, 5000);
+  }
+  subscribeRealtime();
 }
 function stopLivePolling(){
   if(state.livePollTimer){ clearInterval(state.livePollTimer); state.livePollTimer=null; }
+  if(state.jobsPollTimer){ clearInterval(state.jobsPollTimer); state.jobsPollTimer=null; }
+  unsubscribeRealtime();
 }
 async function handleDiscussion(topic){
   showAlert("liveAlert","","");
@@ -719,7 +861,7 @@ async function handleDiscussion(topic){
     }
     if(state.liveContinueRequested || state.ended) break;
     if(lastMsgAt && (Date.now()-lastMsgAt > 25000)) break;
-    await sleepMs(2000);
+    await sleepMs(1000);
   }
   $("liveWaitingBox").classList.add("hidden");
   state.liveWaiting=false;
@@ -808,7 +950,7 @@ async function handleLiveQuestion(q){
     }
     if(state.liveContinueRequested) break;
     if(gotAny && firstAnswerAt && (Date.now()-firstAnswerAt > graceMs)) break;
-    await sleepMs(2000);
+    await sleepMs(1000);
   }
   $("liveWaitingBox").classList.add("hidden");
   state.liveWaiting=false;
@@ -1100,9 +1242,212 @@ $("copyBtn").addEventListener("click", async function(){
   catch(e){ showAlert("minutesAlert","warn","Gagal menyalin otomatis. Blok teks notulen di atas lalu salin manual."); }
 });
 
-initAuth();
+/* Tugas Antar Agen - agent_jobs */
+function isHttpUrl(u){ return typeof u==="string" && /^https?:\/\//i.test(u.trim()); }
+function explainJobsError(err, action){
+  var raw = err ? (err.message || err.details || err.hint || JSON.stringify(err)) : "tidak diketahui";
+  var low = (""+raw).toLowerCase();
+  if(low.indexOf("agent_jobs")>-1 || low.indexOf("does not exist")>-1 || low.indexOf("schema cache")>-1 || low.indexOf("relation")>-1){
+    return "Tabel public.agent_jobs belum tersedia saat "+action+". Buka panel SQL penyiapan agent_jobs di atas, salin SQL-nya ke SQL Editor Supabase proyek Muse PLUS, jalankan sekali, lalu coba lagi. Detail teknis: "+raw;
+  }
+  if(low.indexOf("row-level security")>-1 || low.indexOf("permission")>-1 || low.indexOf("policy")>-1){
+    return "Akses agent_jobs ditolak aturan keamanan Supabase saat "+action+". Pastikan kamu masuk dengan akun terautentikasi dan policy agent_jobs sudah dibuat lewat SQL penyiapan di atas. Detail teknis: "+raw;
+  }
+  return "Gagal "+action+" di agent_jobs: "+raw;
+}
+function jobStatusClass(s){
+  var v=(s||"antre").toLowerCase();
+  if(v==="selesai") return "job-selesai";
+  if(v==="gagal") return "job-gagal";
+  if(v==="proses") return "job-proses";
+  return "job-antre";
+}
+function jobPayloadParts(job){
+  var p=job ? job.payload : null;
+  if(!p) return {naskah:"", arahan:""};
+  if(typeof p==="string") return {naskah:p, arahan:""};
+  var naskah = (typeof p.naskah==="string") ? p.naskah : (typeof p.brief==="string" ? p.brief : (typeof p.teks==="string" ? p.teks : ""));
+  var arahan = (typeof p.arahan==="string") ? p.arahan : "";
+  if(!naskah && !arahan){
+    try{ naskah=JSON.stringify(p); }catch(e){ naskah=""; }
+  }
+  return {naskah:naskah, arahan:arahan};
+}
+function renderJobs(){
+  var ul=$("jobList"); if(!ul) return;
+  var btn=$("jobSubmitBtn");
+  if(btn){
+    if(!sb){ btn.disabled=true; btn.textContent="Kirim Tugas (Supabase belum termuat)"; }
+    else if(!state.user){ btn.disabled=true; btn.textContent="Kirim Tugas (masuk Supabase dulu)"; }
+    else { btn.disabled=false; btn.textContent="Kirim Tugas ke agent_jobs"; }
+  }
+  if(!state.jobs || !state.jobs.length){
+    ul.innerHTML='<li><span>Belum ada tugas untuk cakupan ini. Buat tugas pertama lewat formulir di atas, atau bila tabel belum dibuat, jalankan SQL penyiapan agent_jobs dulu.</span></li>';
+    renderResults();
+    return;
+  }
+  ul.innerHTML="";
+  state.jobs.forEach(function(job){
+    var li=document.createElement("li");
+    var head=document.createElement("div"); head.style.display="flex"; head.style.flexWrap="wrap"; head.style.gap="8px"; head.style.alignItems="center"; head.style.justifyContent="space-between";
+    var pill=document.createElement("span"); pill.className="pill "+jobStatusClass(job.status); pill.textContent=job.status||"antre";
+    var meta=document.createElement("span"); meta.style.fontSize="12px"; meta.style.color="var(--muted)"; meta.textContent=(job.created_at?new Date(job.created_at).toLocaleString("id-ID"):"")+(job.updated_at?" · diperbarui "+new Date(job.updated_at).toLocaleString("id-ID"):"");
+    head.appendChild(pill); head.appendChild(meta); li.appendChild(head);
+    var strong=document.createElement("strong"); strong.textContent=job.title||"(tanpa judul)"; strong.style.marginTop="6px"; li.appendChild(strong);
+    var span=document.createElement("span"); span.textContent="Dari "+(job.created_by||"Erza")+" ke "+(job.assigned_to||"-")+" · jenis hasil: "+(job.kind||"lainnya"); li.appendChild(span);
+    var parts=jobPayloadParts(job);
+    if(parts.naskah){ var b=document.createElement("span"); b.textContent=parts.naskah; b.style.whiteSpace="pre-wrap"; li.appendChild(b); }
+    if(parts.arahan){ var ar=document.createElement("span"); ar.textContent="Arahan: "+parts.arahan; ar.style.whiteSpace="pre-wrap"; li.appendChild(ar); }
+    if(job.result_note){ var n=document.createElement("span"); n.textContent="Catatan hasil: "+job.result_note; li.appendChild(n); }
+    if(job.result_url){
+      var rspan=document.createElement("span");
+      if(isHttpUrl(job.result_url)){
+        var a=document.createElement("a"); a.href=job.result_url; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Buka Hasil"; rspan.appendChild(a);
+        var u=document.createElement("span"); u.className="result-url"; u.textContent=" "+job.result_url; rspan.appendChild(u);
+      } else {
+        rspan.textContent="Hasil (bukan tautan http/https, ditampilkan sebagai teks): "+job.result_url;
+      }
+      li.appendChild(rspan);
+    } else if((job.status||"")==="selesai"){
+      var miss=document.createElement("span"); miss.textContent="Agen menandai selesai tetapi belum menyertakan tautan hasil yang bisa dibuka."; li.appendChild(miss);
+    }
+    ul.appendChild(li);
+  });
+  renderResults();
+}
+function renderResults(){
+  var box=$("resultsBox"); if(!box) return;
+  var done=(state.jobs||[]).filter(function(j){ return (j.status||"").toLowerCase()==="selesai"; });
+  if(!done.length){ box.innerHTML='<div class="empty">Belum ada tugas berstatus selesai. Hasil akan muncul setelah ada tugas di panel Tugas Antar Agen yang berstatus selesai.</div>'; return; }
+  box.innerHTML="";
+  done.forEach(function(job){
+    var card=document.createElement("div");
+    var hasUrl=isHttpUrl(job.result_url||"");
+    card.className="result-card"+(hasUrl?"":" missing");
+    var h=document.createElement("h3"); h.textContent=job.title||"Hasil tugas"; card.appendChild(h);
+    var meta=document.createElement("p"); meta.className="small"; meta.style.margin="0 0 6px"; meta.textContent="Oleh "+(job.assigned_to||"agen")+" · "+(job.kind||"lainnya")+(job.updated_at?" · "+new Date(job.updated_at).toLocaleString("id-ID"):""); card.appendChild(meta);
+    if(job.result_note){ var note=document.createElement("p"); note.style.margin="0 0 8px"; note.style.fontSize="14px"; note.textContent=job.result_note; card.appendChild(note); }
+    if(hasUrl){
+      var link=document.createElement("a"); link.className="btn btn-primary btn-sm"; link.href=job.result_url; link.target="_blank"; link.rel="noopener noreferrer"; link.textContent="Buka Hasil"; card.appendChild(link);
+      var url=document.createElement("div"); url.className="result-url"; url.style.marginTop="8px"; url.textContent=job.result_url; card.appendChild(url);
+    } else if(job.result_url){
+      var plain=document.createElement("p"); plain.style.margin="0"; plain.style.fontSize="13.5px"; plain.textContent="Hasil disertakan sebagai teks (bukan tautan http/https, jadi tidak dibuat tombol): "+job.result_url; card.appendChild(plain);
+    } else {
+      var honest=document.createElement("p"); honest.style.margin="0"; honest.style.fontSize="14px"; honest.style.fontWeight="600"; honest.textContent="Agen menandai selesai tetapi belum menyertakan tautan hasil yang bisa dibuka."; card.appendChild(honest);
+    }
+    box.appendChild(card);
+  });
+}
+async function fetchJobs(){
+  if(!sb || !state.user){ renderJobs(); return; }
+  if(state.jobsBusy) return;
+  state.jobsBusy=true;
+  try{
+    var res=await sb.from("agent_jobs").select("*").order("created_at",{ascending:false}).limit(20);
+    if(res.error) throw res.error;
+    state.jobs=res.data||[];
+    renderJobs();
+  }catch(err){
+    var ul=$("jobList");
+    if(ul){ ul.innerHTML=""; var li=document.createElement("li"); var s=document.createElement("span"); s.textContent=explainJobsError(err,"membaca daftar tugas"); li.appendChild(s); ul.appendChild(li); }
+    renderResults();
+  }finally{ state.jobsBusy=false; }
+}
+var jobFormEl=$("jobForm");
+if(jobFormEl){
+  jobFormEl.addEventListener("submit", async function(ev){
+    ev.preventDefault();
+    showAlert("jobAlert","","");
+    if(!sb){ showAlert("jobAlert","err","Library Supabase gagal dimuat, tugas belum bisa dikirim. Muat ulang halaman setelah koneksi stabil."); return; }
+    if(!state.user){ showAlert("jobAlert","warn","Masuk Supabase dulu sebelum mengirim tugas. Formulir ini menulis ke tabel agent_jobs sebagai pengguna terautentikasi."); return; }
+    var title=$("jobTitle").value.trim(), brief=$("jobBrief").value.trim(), arahan=$("jobArahan").value.trim();
+    if(!title || !brief){ showAlert("jobAlert","warn","Isi judul dan naskah atau brief lengkap dulu sebelum mengirim tugas."); return; }
+    var btn=$("jobSubmitBtn"); btn.disabled=true; btn.textContent="Mengirim...";
+    try{
+      var row={ user_id: state.user.id, created_by:"Erza", assigned_to:$("jobTarget").value, kind:$("jobDeliverable").value, title:title, payload:{ naskah:brief, arahan:arahan }, status:"antre", result_url:null, result_note:null };
+      var res=await sb.from("agent_jobs").insert(row).select("*").single();
+      if(res.error) throw res.error;
+      $("jobTitle").value=""; $("jobBrief").value=""; $("jobArahan").value="";
+      showAlert("jobAlert","ok","Tugas terkirim ke agent_jobs dengan status antre untuk "+row.assigned_to+". Agen tujuan mengambilnya dari tabel itu, mengubah status menjadi proses saat mengerjakan, dan wajib mengisi result_url serta result_note saat selesai.");
+      await fetchJobs();
+    }catch(err){
+      showAlert("jobAlert","err", explainJobsError(err,"mengirim tugas"));
+    }finally{ btn.disabled=false; renderJobs(); }
+  });
+}
+var refreshBtn=$("jobsRefreshBtn"); if(refreshBtn){ refreshBtn.addEventListener("click", function(){ fetchJobs(); }); }
+var copySqlBtn=$("copySqlBtn");
+if(copySqlBtn){
+  copySqlBtn.addEventListener("click", async function(){
+    var txt=$("jobSqlText").textContent;
+    try{ await navigator.clipboard.writeText(txt); $("copySqlMsg").textContent="SQL tersalin. Tempel di SQL Editor Supabase lalu jalankan."; }
+    catch(e){ $("copySqlMsg").textContent="Gagal menyalin otomatis. Blok teks SQL di atas lalu salin manual."; }
+  });
+}
+
+initAuth().then(function(){ fetchJobs(); });
 updateLiveUI();
 renderAI();
+renderJobs();
+</script>
+
+<script>
+/* Susunan 3 halaman: pindahkan panel yang sudah ada ke halamannya masing-masing.
+   Semua id dan listener dari script utama dipertahankan karena node hanya dipindah. */
+(function(){
+  function el(sel){ return document.querySelector(sel); }
+  function head(title, sub){
+    var d=document.createElement("div"); d.className="page-head";
+    var h=document.createElement("h2"); h.textContent=title; d.appendChild(h);
+    var p=document.createElement("p"); p.textContent=sub; d.appendChild(p);
+    return d;
+  }
+  var lobi=el("#page-lobi"), meeting=el("#page-meeting"), tugas=el("#page-tugas");
+  var syncbar=el(".syncbar"), auth=el("#authCard");
+  var video=el(".video-shell");
+  var transcriptBox=el("#transcriptBox");
+  var transcriptCard=transcriptBox ? transcriptBox.closest("section") : null;
+  var results=el("#resultsCard"), jobs=el("#jobsCard"), minutes=el("#minutesCard");
+  var aside=el("aside");
+  var asideCards=aside ? Array.prototype.slice.call(aside.children) : [];
+
+  lobi.appendChild(head("Lobi","Masuk ke Supabase dulu supaya meeting tersinkron dan Mode Live bisa diaktifkan. Setelah itu pindah ke Ruang Meeting."));
+  if(syncbar) lobi.appendChild(syncbar);
+  if(auth) lobi.appendChild(auth);
+  var lobiGrid=document.createElement("div"); lobiGrid.className="lobi-grid";
+  if(asideCards[0]) lobiGrid.appendChild(asideCards[0]);
+  if(asideCards[2]) lobiGrid.appendChild(asideCards[2]);
+  if(lobiGrid.children.length) lobi.appendChild(lobiGrid);
+
+  meeting.appendChild(head("Ruang Meeting","Kamu yang membuka. Sebut nama yang kamu tuju di pertanyaanmu, Budi atau Agent 2, lalu yang dipanggil menjawab lewat Mode Live."));
+  var mStack=document.createElement("div"); mStack.className="stack";
+  if(video) mStack.appendChild(video);
+  if(transcriptCard) mStack.appendChild(transcriptCard);
+  if(minutes) mStack.appendChild(minutes);
+  meeting.appendChild(mStack);
+
+  tugas.appendChild(head("Tugas & Hasil","Kirim naskah dan brief ke agen lewat tabel agent_jobs, pantau statusnya, dan buka hasil kerja dari tautan buktinya di sini."));
+  var tStack=document.createElement("div"); tStack.className="stack";
+  if(jobs) tStack.appendChild(jobs);
+  if(results) tStack.appendChild(results);
+  if(asideCards[1]) tStack.appendChild(asideCards[1]);
+  tugas.appendChild(tStack);
+
+  var staging=el("#staging"); if(staging) staging.remove();
+
+  var pages={lobi:lobi, meeting:meeting, tugas:tugas};
+  var tabs=Array.prototype.slice.call(document.querySelectorAll(".pagenav button[data-goto]"));
+  window.showMeetingPage=function(name){
+    if(!pages[name]) name="lobi";
+    Object.keys(pages).forEach(function(k){ pages[k].classList.toggle("active", k===name); });
+    tabs.forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-goto")===name ? "true" : "false"); });
+    window.scrollTo({top:0, behavior:"smooth"});
+  };
+  tabs.forEach(function(b){ b.addEventListener("click", function(){ window.showMeetingPage(b.getAttribute("data-goto")); }); });
+  /* Tombol Mulai Meeting ada di Ruang Meeting: dari Lobi, arahkan ke sana */
+  var startBtn=el("#startBtn");
+  if(startBtn){ /* tetap di halamannya; tidak perlu pintasan */ }
+})();
 </script>
 </body>
 </html>
