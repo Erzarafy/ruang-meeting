@@ -153,7 +153,7 @@ textarea{resize:vertical}
     <div>
       <div class="kicker">Di luar frame Muse - tab Chrome biasa</div>
       <h1>Ruang Meeting Mandiri</h1>
-      <p>Meeting dengan Budi, Sari, Dimas, Raka, dan Nadia memakai data laporan Kantor AI. Kamera dan mikrofon berjalan di halaman ini karena dibuka sebagai tab biasa, dan hasilnya disinkronkan ke Supabase sebagai jembatan ke Muse. Lewat Mode Live, Budi dan Agent 2 yang asli juga bisa menjawab langsung dari sisi Muse, dan mereka berdua juga bisa saling menanggapi satu sama lain: jawaban salah satu agen dapat ditanggapi agen lainnya, dan Erza bisa memicu diskusi berdua mereka dari panel Mode Live.</p>
+      <p>Meeting bertiga saja: Erza, Budi, dan Agent 2. Meeting selalu dimulai dari Erza: aktifkan mikrofon atau ketik pertanyaanmu, sebut nama yang kamu tuju, dan Budi atau Agent 2 menjawab lewat Mode Live (Supabase). Di luar pertanyaanmu mereka diam dan menunggu dipanggil. Keduanya juga bisa saling menanggapi satu sama lain, dan Erza bisa memicu diskusi berdua mereka dari panel Mode Live.</p>
     </div>
     <div class="badge"><span class="dot" id="syncDot"></span><span id="syncBadge">Sinkron: memeriksa sesi...</span></div>
   </div>
@@ -185,7 +185,7 @@ textarea{resize:vertical}
       <!-- VIDEO -->
       <section class="video-shell" aria-label="Grid video meeting">
         <div class="video-head">
-          <strong>RUANG MEETING - 7 PESERTA</strong>
+          <strong>RUANG MEETING - 3 PESERTA</strong>
           <span class="live" id="liveBadge"><i></i><span id="liveText">Belum mulai</span></span>
           <span style="font-size:13px;opacity:.8" id="clock">--:--</span>
         </div>
@@ -196,12 +196,8 @@ textarea{resize:vertical}
             <div class="name camoff">Erza</div><div class="role camoff">Kamu - Pemimpin meeting</div>
             <span class="mic" id="erzaMic">Mic mati</span>
           </div>
-          <div class="tile" data-member="budi"><div class="avatar" style="background:#0f766e">B</div><div class="name">Budi</div><div class="role">Manajer</div><span class="mic">AI</span></div>
-          <div class="tile" data-member="sari"><div class="avatar" style="background:#b45309">S</div><div class="name">Sari</div><div class="role">Sales</div><span class="mic">AI</span></div>
-          <div class="tile" data-member="dimas"><div class="avatar" style="background:#1d4ed8">D</div><div class="name">Dimas</div><div class="role">Konten</div><span class="mic">AI</span></div>
-          <div class="tile" data-member="raka"><div class="avatar" style="background:#6d28d9">R</div><div class="name">Raka</div><div class="role">Riset</div><span class="mic">AI</span></div>
-          <div class="tile" data-member="nadia"><div class="avatar" style="background:#be185d">N</div><div class="name">Nadia</div><div class="role">Admin</div><span class="mic">AI</span></div>
-          <div class="tile agent2-tile" data-member="agent2"><span class="live-tag">LIVE</span><div class="avatar" style="background:#7c3aed">A2</div><div class="name">Agent 2</div><div class="role">Peserta live dari luar, lewat Supabase</div><span class="mic">Live via Supabase</span></div>
+          <div class="tile" data-member="budi"><span class="live-tag" style="background:#0f766e">LIVE</span><div class="avatar" style="background:#0f766e">B</div><div class="name">Budi</div><div class="role">Menunggu pertanyaan Erza</div><span class="mic">Live via Supabase</span></div>
+          <div class="tile agent2-tile" data-member="agent2"><span class="live-tag">LIVE</span><div class="avatar" style="background:#7c3aed">A2</div><div class="name">Agent 2</div><div class="role">Menunggu pertanyaan Erza</div><span class="mic">Live via Supabase</span></div>
         </div>
         <div class="controls">
           <button class="btn btn-primary" id="startBtn">Mulai Meeting</button>
@@ -210,18 +206,18 @@ textarea{resize:vertical}
           <button class="btn btn-danger" id="endBtn" disabled>Akhiri Meeting</button>
         </div>
         <div id="deviceAlert"></div>
-        <div class="statusline"><strong>Sedang bicara / status</strong><span id="speakingStatus">Meeting belum dimulai. Klik Mulai Meeting, Budi akan membuka dengan agenda.</span></div>
+        <div class="statusline"><strong>Sedang bicara / status</strong><span id="speakingStatus">Meeting belum dimulai. Klik Mulai Meeting, lalu giliranmu yang membuka: aktifkan mikrofon dan ajukan pertanyaan. Budi dan Agent 2 menunggu dipanggil.</span></div>
         <div class="qrow">
-          <input type="text" id="questionInput" placeholder="Ketik pertanyaan untuk tim, contoh: bagaimana prospek Sushi NIKA?" aria-label="Ketik pertanyaan">
-          <button class="btn btn-dark" id="askBtn">Tanya Tim</button>
+          <input type="text" id="questionInput" placeholder="Ketik pertanyaan, sebut namanya: Budi, ... atau Agent 2, ..." aria-label="Ketik pertanyaan">
+          <button class="btn btn-dark" id="askBtn">Tanya</button>
         </div>
-        <p style="font-size:12.5px;opacity:.75;margin:10px 0 0">Bila Mode Live nonaktif, pertanyaan dirutekan otomatis per kata kunci ke persona lokal: prospek dan follow up ke Sari, carousel dan konten ke Dimas, KODA dan repo ke Raka, GA4 dan klip Samsung ke Nadia, sisanya dijawab Budi lokal. Bila Mode Live aktif, pertanyaan yang sama dikirim ke Supabase untuk dijawab Budi dan Agent 2 yang asli.</p>
+        <p style="font-size:12.5px;opacity:.75;margin:10px 0 0">Meeting selalu dimulai dari Erza. Budi dan Agent 2 hanya merespons setelah kamu bertanya: sebut nama di pertanyaanmu (misalnya "Budi, ..." atau "Agent 2, ...") supaya yang kamu panggil yang menjawab; tanpa nama, pertanyaan terbuka untuk keduanya. Jawaban mereka masuk lewat Mode Live (Supabase), jadi aktifkan Mode Live dulu sebelum bertanya.</p>
         <div class="live-box" id="liveBox">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
             <strong>Mode Live: Budi dan Agent 2</strong>
             <span class="pill warn" id="livePill">Nonaktif</span>
           </div>
-          <p>Mode Live bekerja bila Erza memberi tahu Budi di chat akun utama dan Agent 2 di chat akun keduanya untuk ikut memantau meeting ini. Kedua agen membaca pertanyaan dari Supabase dan menulis jawaban balik ke tabel yang sama, yaitu public.meeting_messages. Jeda jawaban biasanya beberapa detik sampai sekitar satu menit, bukan seketika seperti bicara langsung. Mode ini hanya bisa aktif bila kamu sudah masuk Supabase dan meeting sedang berjalan. Bila Mode Live nonaktif, yang menjawab adalah persona berskrip lokal di browser ini dan jawabannya selalu ditandai sebagai jawaban lokal, bukan jawaban Budi atau Agent 2.</p>
+          <p>Mode Live bekerja bila Erza memberi tahu Budi di chat akun utama dan Agent 2 di chat akun keduanya untuk ikut memantau meeting ini. Kedua agen membaca pertanyaan dari Supabase dan menulis jawaban balik ke tabel yang sama, yaitu public.meeting_messages. Jeda jawaban biasanya beberapa detik sampai sekitar satu menit, bukan seketika seperti bicara langsung. Mode ini hanya bisa aktif bila kamu sudah masuk Supabase dan meeting sedang berjalan. Tanpa Mode Live, Budi dan Agent 2 tidak bisa menjawab dari halaman ini: mereka hanya merespons pertanyaanmu lewat tabel Supabase saat Mode Live aktif dan mereka sedang memantau.</p>
           <p>Budi dan Agent 2 juga bisa ngobrol satu sama lain di meeting ini, bukan hanya menjawab Erza. Selama Mode Live aktif, halaman terus memeriksa tabel tiap 2 detik di luar giliran pertanyaan Erza: pesan baru dari salah satu agen, termasuk tanggapan atas pesan agen lainnya, otomatis tampil di transkrip dengan label antar-agent dan dibacakan dengan suara agen tersebut. Agar mereka mulai berdiskusi, beri tahu keduanya di chat Muse masing-masing untuk saling menanggapi lewat tabel yang sama, atau picu langsung dari tombol diskusi di bawah ini.</p>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
             <button class="btn btn-primary btn-sm" type="button" id="liveToggleBtn">Aktifkan Mode Live: Budi dan Agent 2</button>
@@ -231,7 +227,7 @@ textarea{resize:vertical}
             <button class="btn btn-dark btn-sm" type="button" id="discussBtn">Minta Budi &amp; Agent 2 Berdiskusi</button>
           </div>
           <p style="font-size:12.5px;margin:8px 0 0">Tombol diskusi mengirim satu pesan pemicu ke tabel meeting_messages yang meminta Budi dan Agent 2 saling menanggapi tentang topik itu sementara Erza menyimak. Halaman menunggu sampai pertukaran mereka berhenti sekitar 25 detik (maksimal 3 menit); setiap pesan mereka dibacakan bergantian dan masuk transkrip serta notulen dengan label antar-agent.</p>
-          <div class="sync-msg" id="liveStatus" style="margin-top:8px">Mode Live nonaktif. Pertanyaan akan dijawab persona lokal dengan label jawaban lokal.</div>
+          <div class="sync-msg" id="liveStatus" style="margin-top:8px">Mode Live nonaktif. Aktifkan Mode Live agar pertanyaanmu sampai ke Budi dan Agent 2.</div>
           <div id="liveWaitingBox" class="hidden">
             <div class="waiting" id="liveWaitingText">Menunggu jawaban Budi atau Agent 2...</div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
@@ -240,9 +236,8 @@ textarea{resize:vertical}
             <p style="font-size:12.5px;margin:8px 0 0">Tombol Lanjut meeting menghentikan penantian setelah jawaban pertama selesai dibacakan. Tanpa tombol itu, halaman memberi jeda singkat untuk tambahan jawaban dari agen lain lalu lanjut otomatis.</p>
           </div>
           <div id="liveTimeoutBox" class="hidden" style="margin-top:10px">
-            <div class="alert warn" style="margin-top:0">Budi dan Agent 2 belum menjawab dalam 90 detik. Kemungkinan belum ada yang memantau meeting ini di chat Muse. Kamu bisa lanjut dengan jawaban lokal persona, atau lewati pertanyaan ini dan lanjutkan meeting.</div>
+            <div class="alert warn" style="margin-top:0">Yang kamu panggil belum menjawab dalam 90 detik. Kemungkinan belum ada yang memantau meeting ini di chat Muse. Beri tahu Budi atau Agent 2 di chat Muse masing-masing untuk ikut meeting, lalu tanyakan lagi, atau lewati pertanyaan ini dan lanjutkan meeting.</div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
-              <button class="btn btn-dark btn-sm" type="button" id="liveLocalBtn">Lanjut dengan jawaban lokal</button>
               <button class="btn btn-sm" type="button" id="liveSkipBtn">Lewati pertanyaan ini</button>
             </div>
           </div>
@@ -272,21 +267,14 @@ textarea{resize:vertical}
 
     <aside style="display:flex;flex-direction:column;gap:16px;min-width:0">
       <section class="card card-pad">
-        <h2>Agenda hari ini</h2>
-        <p class="small">Snapshot Kantor AI per 2 Des 2026. Status bisa berubah setelah tanggal snapshot, jadi anggap ini titik awal meeting, bukan data live Kantor AI.</p>
+        <h2>Alur meeting</h2>
+        <p class="small">Meeting bertiga ini selalu dimulai dari Erza. Budi dan Agent 2 diam sampai dipanggil.</p>
         <ol class="agenda">
-          <li>Pembukaan dan ringkasan agenda oleh Budi</li>
-          <li>Laporan Sari: prospek per tahap dan follow up</li>
-          <li>Laporan Dimas: carousel C3 WebGampang</li>
-          <li>Laporan Raka: repo KODA dan daftar pitch</li>
-          <li>Laporan Nadia: klip Samsung, GA4, aktivitas terbaru</li>
-          <li>Tanya jawab Erza dan penguncian action item</li>
+          <li>Erza membuka meeting dan mengajukan pertanyaan pertama</li>
+          <li>Yang dipanggil menjawab: Budi atau Agent 2, sesuai nama yang Erza sebut</li>
+          <li>Bila Erza memicu, Budi dan Agent 2 berdiskusi berdua sementara Erza menyimak</li>
+          <li>Erza mengunci action item, lalu mengakhiri meeting untuk membuat notulen</li>
         </ol>
-        <h3>Ringkasan snapshot</h3>
-        <ul class="list">
-          <li><strong>5 tugas masih antrian</strong><span>2 di antaranya prioritas tinggi</span></li>
-          <li><strong>Tenggat terdekat: 15 Des 2026</strong><span>Hapus klip Samsung sebelum 15 Des 2026 - Nadia, Clipping</span></li>
-        </ul>
       </section>
 
       <section class="card card-pad">
@@ -297,37 +285,12 @@ textarea{resize:vertical}
           <input type="text" id="aiTask" placeholder="Contoh: Follow up Toko Mas Dinar hari ini">
           <div class="form-row" style="margin-top:8px">
             <select id="aiOwner" aria-label="Penanggung jawab">
-              <option value="Sari">Sari</option><option value="Dimas">Dimas</option><option value="Raka">Raka</option><option value="Nadia">Nadia</option><option value="Budi">Budi</option><option value="Erza">Erza</option>
+              <option value="Budi">Budi</option><option value="Agent 2">Agent 2</option><option value="Erza">Erza</option>
             </select>
             <button class="btn btn-primary btn-sm" id="addAiBtn">Tambah</button>
           </div>
         </div>
-        <ul class="list" id="aiList" style="margin-top:12px"><li><span>Belum ada action item tambahan. Kamu bisa menambahkannya di atas, atau action item akan diringkas dari laporan saat notulen dibuat.</span></li></ul>
-      </section>
-
-      <section class="card card-pad">
-        <h2>Data laporan tim</h2>
-        <p class="small">Hanya dari snapshot Kantor AI per 2 Des 2026 di bawah ini. Laporan anggota di meeting disusun dari data ini saja.</p>
-        <h3>Tugas antrian (5)</h3>
-        <ul class="list">
-          <li><strong>Follow up Toko Mas Dinar</strong><span><span class="tag high">Prioritas tinggi</span>Sari - WebGampang - Antrian</span></li>
-          <li><strong>Posting carousel C3 WebGampang</strong><span>Dimas - WebGampang - Antrian - Label tenggat 22 Nov 2026</span></li>
-          <li><strong>Hapus klip Samsung sebelum 15 Des 2026</strong><span><span class="tag high">Prioritas tinggi</span>Nadia - Clipping - Antrian - Tenggat 15 Des 2026</span></li>
-          <li><strong>Tandai Key event GA4 setelah data mengalir</strong><span>Nadia - WebGampang - Antrian</span></li>
-          <li><strong>Buat repo GitHub KODA Supply</strong><span>Raka - KODA - Antrian</span></li>
-        </ul>
-        <h3>Prospek</h3>
-        <ul class="list">
-          <li><strong>Tahap Balasan</strong><span>Sushi NIKA PIK, Toko Mas Dinar, Yassalam Resto, Diral Motor</span></li>
-          <li><strong>Tahap Pitch belum membalas</strong><span>5 bisnis Jogja, 5 coffee shop Solo</span></li>
-          <li><strong>Tahap Ditolak - jangan di-follow up</strong><span>Manara Bistro, Doeloerkoe Homestay</span></li>
-        </ul>
-        <h3>Aktivitas terbaru</h3>
-        <ul class="list">
-          <li><strong>GA4 WebGampang live di 42 halaman</strong><span>20 Nov 2026</span></li>
-          <li><strong>Sertifikat Google Analytics lulus 98%</strong><span>Aktivitas terbaru Kantor AI</span></li>
-          <li><strong>Notulen Meeting 2 Des 2026</strong><span>Dari Ruang Meeting di Kantor AI - tercatat dua kali</span></li>
-        </ul>
+        <ul class="list" id="aiList" style="margin-top:12px"><li><span>Belum ada action item tambahan. Tambahkan lewat formulir di atas selama meeting berjalan.</span></li></ul>
       </section>
 
       <section class="card card-pad">
@@ -344,30 +307,9 @@ var SUPABASE_URL = "https://kltadhuucmoqmjqugfcu.supabase.co";
 var SUPABASE_KEY = "sb_publishable_7j460XvPI5gGSsTduKcGNg_yczu5njF";
 
 var members = {
-  budi: {name:"Budi", role:"Manajer", pitch:0.9, rate:0.95},
-  agent2: {name:"Agent 2", role:"Peserta Live via Supabase", pitch:1.12, rate:1.08},
-  sari: {name:"Sari", role:"Sales", pitch:1.25, rate:1.0},
-  dimas: {name:"Dimas", role:"Konten", pitch:1.0, rate:1.06},
-  raka: {name:"Raka", role:"Riset", pitch:0.82, rate:0.98},
-  nadia: {name:"Nadia", role:"Admin", pitch:1.35, rate:0.97},
+  budi: {name:"Budi", role:"Live via Supabase", pitch:0.9, rate:0.95},
+  agent2: {name:"Agent 2", role:"Live via Supabase", pitch:1.12, rate:1.08},
   erza: {name:"Erza", role:"Kamu", pitch:1.0, rate:1.0}
-};
-
-var reports = [
-  {id:"budi", text:"Selamat pagi Erza. Meeting hari ini kita fokus pada 5 tugas yang masih antrian. Ada 2 tugas prioritas tinggi, dan tenggat terdekat adalah tanggal 15 Des 2026 untuk penghapusan klip Samsung. Agenda kita: laporan Sari soal prospek, Dimas soal konten, Raka soal KODA dan pitch, Nadia soal admin dan aktivitas terbaru, lalu kita kunci action item sebelum selesai."},
-  {id:"sari", text:"Laporan Sales dari saya. Tahap Balasan ada empat prospek: Sushi NIKA PIK, Toko Mas Dinar, Yassalam Resto, dan Diral Motor. Tugas saya yang antrian adalah Follow up Toko Mas Dinar dengan prioritas tinggi untuk WebGampang. Tahap Pitch yang belum membalas ada 5 bisnis di Jogja dan 5 coffee shop di Solo. Untuk Manara Bistro dan Doeloerkoe Homestay statusnya Ditolak, jadi tidak saya follow up lagi sesuai catatan."},
-  {id:"dimas", text:"Dari Konten, tugas saya yang masih antrian adalah Posting carousel C3 WebGampang. Label tenggatnya 22 Nov 2026, jadi ini perlu diprioritaskan ulang hari ini supaya tidak makin tertinggal. Di luar tugas itu, belum ada tugas konten lain yang antrian atas nama saya pada snapshot ini."},
-  {id:"raka", text:"Laporan Riset dan KODA dari saya. Tugas saya yang antrian adalah Buat repo GitHub KODA Supply untuk KODA. Untuk prospek tahap Pitch, datanya ada 5 bisnis di Jogja dan 5 coffee shop di Solo yang belum membalas. Saya akan bantu Sari menyiapkan bahan follow up lanjutan berbasis daftar pitch tersebut."},
-  {id:"nadia", text:"Dari Admin, saya pegang dua tugas antrian. Pertama, Hapus klip Samsung sebelum 15 Des 2026 untuk Clipping, prioritas tinggi dan tenggatnya 15 Des 2026. Kedua, Tandai Key event GA4 setelah data mengalir untuk WebGampang. Aktivitas terbaru yang tercatat: GA4 WebGampang live di 42 halaman pada 20 Nov 2026, Sertifikat Google Analytics lulus 98 persen, dan dua Notulen Meeting tanggal 2 Des 2026 dari Ruang Meeting di Kantor AI."},
-  {id:"budi", text:"Terima kasih semua. Ringkasannya: 5 tugas antrian, 2 prioritas tinggi, tenggat terdekat 15 Des 2026. Silakan Erza, bila ada pertanyaan atau action item tambahan, sampaikan lewat tombol Mulai Bicara atau ketik di kolom pertanyaan sebelum kita akhiri meeting."}
-];
-
-var answers = {
-  sari:"Menjawab dari sisi Sales. Yang paling siap ditindaklanjuti adalah tahap Balasan: Sushi NIKA PIK, Toko Mas Dinar, Yassalam Resto, dan Diral Motor. Tugas saya sendiri yang antrian dan prioritas tinggi adalah Follow up Toko Mas Dinar. Tahap Pitch yang belum membalas ada 5 bisnis Jogja dan 5 coffee shop Solo. Manara Bistro dan Doeloerkoe Homestay sudah Ditolak, jadi tidak di-follow up.",
-  dimas:"Menjawab dari sisi Konten. Satu satunya tugas konten saya yang antrian pada snapshot ini adalah Posting carousel C3 WebGampang, dengan label tenggat 22 Nov 2026. Usulan saya, carousel ini dikerjakan pertama dari sisi konten supaya antrian konten bersih hari ini.",
-  raka:"Menjawab dari sisi Riset dan KODA. Tugas saya adalah Buat repo GitHub KODA Supply. Untuk pitch, daftarnya 5 bisnis di Jogja dan 5 coffee shop di Solo yang belum membalas. Saya bisa siapkan ringkasan riset singkat untuk masing masing kelompok pitch itu agar follow up Sari lebih terarah.",
-  nadia:"Menjawab dari sisi Admin. Dua tugas saya: Hapus klip Samsung sebelum 15 Des 2026, prioritas tinggi dengan tenggat 15 Des 2026, dan Tandai Key event GA4 setelah data mengalir. Aktivitas terbaru pendukungnya: GA4 WebGampang sudah live di 42 halaman pada 20 Nov 2026 dan Sertifikat Google Analytics lulus 98 persen.",
-  budi:"Menjawab sebagai Manajer. Gambaran besarnya tetap sama: 5 tugas antrian, 2 prioritas tinggi, yaitu Follow up Toko Mas Dinar oleh Sari dan Hapus klip Samsung oleh Nadia dengan tenggat 15 Des 2026. Kalau Erza setuju, dua itu kita kunci sebagai action item utama hari ini."
 };
 
 var state = {
@@ -432,7 +374,7 @@ function explainMessagesError(err, action){
   if(low.indexOf("row-level security")>-1 || low.indexOf("permission")>-1 || low.indexOf("policy")>-1){
     return "Mode Live ditolak aturan keamanan Supabase saat "+action+". Pastikan kamu masuk dengan akun yang sama dengan pemilik meeting dan aturan tabel meeting_messages sudah sesuai SQL penyiapan. Meeting lokal tetap berjalan. Detail teknis: "+raw;
   }
-  return "Mode Live gagal saat "+action+": "+raw+". Meeting lokal tetap berjalan dan kamu bisa lanjut dengan jawaban lokal.";
+  return "Mode Live gagal saat "+action+": "+raw+". Meeting tetap berjalan di halaman ini; perbaiki dulu masalahnya, lalu tanyakan lagi.";
 }
 function updateLiveUI(){
   var pill=$("livePill"), btn=$("liveToggleBtn"), st=$("liveStatus");
@@ -449,8 +391,8 @@ function updateLiveUI(){
     pill.className="pill warn"; pill.textContent="Nonaktif";
     btn.textContent="Aktifkan Mode Live: Budi dan Agent 2";
     btn.disabled=false;
-    if(!sb){ st.textContent="Mode Live belum bisa aktif karena library Supabase gagal dimuat. Meeting lokal tetap berjalan dan jawaban lokal akan ditandai jelas."; }
-    else if(!state.user){ st.textContent="Mode Live nonaktif. Masuk Supabase dulu, lalu mulai meeting, baru aktifkan Mode Live. Tanpa itu pertanyaan dijawab persona lokal dengan label jawaban lokal."; }
+    if(!sb){ st.textContent="Mode Live belum bisa aktif karena library Supabase gagal dimuat. Meeting tetap bisa berjalan di halaman ini, tetapi pertanyaan belum bisa dikirim ke Budi dan Agent 2."; }
+    else if(!state.user){ st.textContent="Mode Live nonaktif. Masuk Supabase dulu, lalu mulai meeting, baru aktifkan Mode Live. Tanpa Mode Live, pertanyaanmu tidak sampai ke Budi dan Agent 2."; }
     else if(!state.meetingActive){ st.textContent="Mode Live nonaktif. Kamu sudah masuk, tetapi meeting belum berjalan. Klik Mulai Meeting dulu, lalu aktifkan Mode Live."; }
     else if(!state.meetingId){ st.textContent="Mode Live nonaktif. Meeting berjalan tetapi baris meetings di Supabase belum terbentuk. Periksa pesan sinkron di atas, lalu coba aktifkan lagi."; }
     else { st.textContent="Mode Live siap diaktifkan. Klik tombol di atas agar pertanyaan dijawab Budi dan Agent 2 yang asli lewat Supabase."; }
@@ -650,22 +592,6 @@ function speak(memberId, text, source, opts){
     }catch(e){ setTimeout(finish, 1200); }
   });
 }
-async function runReports(){
-  if(state.speechQueueRunning) return;
-  state.speechQueueRunning=true;
-  for(var i=0;i<reports.length;i++){
-    if(!state.meetingActive) break;
-    while(state.liveWaiting && state.meetingActive){ await sleepMs(700); }
-    if(!state.meetingActive) break;
-    await speak(reports[i].id, reports[i].text, "report");
-    if(!state.meetingActive) break;
-    while(state.liveWaiting && state.meetingActive){ await sleepMs(700); }
-    await sleepMs(450);
-  }
-  state.speechQueueRunning=false;
-  if(state.meetingActive && !state.liveWaiting){ $("speakingStatus").textContent="Semua laporan selesai. Giliran Erza: silakan bertanya lewat suara atau ketik, tambah action item, lalu klik Akhiri Meeting untuk membuat notulen."; }
-}
-
 $("startBtn").addEventListener("click", async function(){
   if(state.meetingActive) return;
   state.meetingActive=true; state.ended=false; state.startedAt=nowISO();
@@ -673,30 +599,17 @@ $("startBtn").addEventListener("click", async function(){
   $("minutesCard").classList.add("hidden");
   $("startBtn").disabled=true; $("endBtn").disabled=false;
   $("liveBadge").classList.add("on"); $("liveText").textContent="LIVE - Meeting berlangsung";
-  $("speakingStatus").textContent="Meeting dimulai. Budi membuka dengan agenda...";
+  $("speakingStatus").textContent="Meeting dimulai. Giliran Erza yang membuka: aktifkan mikrofon (Mulai Bicara) atau ketik pertanyaan, sebut nama yang kamu tuju. Budi dan Agent 2 menunggu dipanggil.";
   if(state.user && sb){ await createMeetingRow(); }
   else { showAlert("authAlert","warn","Pengingat sinkron: kamu belum masuk, jadi meeting ini hanya tersimpan di halaman ini dan tidak ditulis ke Supabase. Kamu tetap bisa masuk sekarang, baris meeting akan dibuat otomatis setelah berhasil masuk."); }
   if(typeof updateLiveUI==="function"){ updateLiveUI(); }
-  runReports();
 });
 
-function routeQuestion(q){
-  var s=q.toLowerCase();
-  if(s.indexOf("koda")>-1||s.indexOf("repo")>-1||s.indexOf("github")>-1||s.indexOf("riset")>-1) return "raka";
-  if(s.indexOf("samsung")>-1||s.indexOf("klip")>-1||s.indexOf("ga4")>-1||s.indexOf("key event")>-1||s.indexOf("analytics")>-1||s.indexOf("admin")>-1||s.indexOf("aktivitas")>-1) return "nadia";
-  if(s.indexOf("carousel")>-1||s.indexOf("konten")>-1||s.indexOf("posting")>-1||s.indexOf("instagram")>-1) return "dimas";
-  if(s.indexOf("prospek")>-1||s.indexOf("follow")>-1||s.indexOf("sushi")>-1||s.indexOf("dinar")>-1||s.indexOf("pitch")>-1||s.indexOf("yassalam")>-1||s.indexOf("diral")>-1||s.indexOf("sales")>-1||s.indexOf("jogja")>-1||s.indexOf("solo")>-1||s.indexOf("coffee")>-1) return "sari";
-  return "budi";
-}
-async function doLocalAnswer(q){
-  var target=routeQuestion(q);
-  $("speakingStatus").textContent="Menjawab dengan persona lokal: "+members[target].name+" ("+members[target].role+"). Jawaban ini ditandai sebagai jawaban lokal.";
-  var wasActive=state.meetingActive;
-  state.meetingActive=true;
-  await speak(target, answers[target], "local");
-  state.meetingActive=wasActive;
-  if(!wasActive){ $("speakingStatus").textContent="Jawaban lokal selesai. Mulai meeting untuk menjalankan laporan lengkap secara berurutan."; }
-  else if(!state.liveWaiting){ $("speakingStatus").textContent="Jawaban lokal selesai. Silakan lanjut bertanya atau akhiri meeting."; }
+function detectAddressee(q){
+  var s=(" "+(q||"")+" ").toLowerCase();
+  if(s.indexOf("agent 2")>-1 || s.indexOf("agent dua")>-1) return "Agent 2";
+  if(s.indexOf("budi")>-1) return "Budi";
+  return null;
 }
 function waitTimeoutChoice(){
   return new Promise(function(resolve){
@@ -825,18 +738,21 @@ async function handleDiscussion(topic){
 async function handleLiveQuestion(q){
   showAlert("liveAlert","","");
   $("liveTimeoutBox").classList.add("hidden");
+  var addressee = detectAddressee(q);
+  var sentText = addressee ? (q+"\n[Pertanyaan ini ditujukan ke "+addressee+"]") : q;
+  var whoWaits = addressee ? addressee : "Budi atau Agent 2";
   var questionCreatedAt=null;
   try{
     var ins = await sb.from("meeting_messages").insert({
       meeting_id: state.meetingId, user_id: state.user.id,
-      kind:"question", speaker:"Erza", text:q
+      kind:"question", speaker:"Erza", text:sentText
     }).select("id, created_at").single();
     if(ins.error) throw ins.error;
     questionCreatedAt = (ins.data && ins.data.created_at) ? ins.data.created_at : nowISO();
   }catch(err){
     showAlert("liveAlert","err", explainMessagesError(err,"mengirim pertanyaan"));
     $("liveStatus").textContent=explainMessagesError(err,"mengirim pertanyaan");
-    await doLocalAnswer(q);
+    $("speakingStatus").textContent="Pertanyaan gagal terkirim ke Supabase. Periksa pesan Mode Live di atas, lalu tanyakan lagi.";
     return;
   }
   state.liveQuestionAt=questionCreatedAt;
@@ -844,8 +760,8 @@ async function handleLiveQuestion(q){
   state.liveWaiting=true;
   state.liveContinueRequested=false;
   $("liveWaitingBox").classList.remove("hidden");
-  $("liveWaitingText").textContent="Menunggu jawaban Budi atau Agent 2... Pertanyaanmu sudah terkirim ke Supabase. Laporan berikutnya dijeda selama menunggu.";
-  $("speakingStatus").textContent="Menunggu jawaban Budi atau Agent 2...";
+  $("liveWaitingText").textContent="Menunggu jawaban "+whoWaits+"... Pertanyaanmu sudah terkirim ke Supabase"+(addressee ? " dan ditandai ditujukan ke "+addressee : "")+".";
+  $("speakingStatus").textContent="Menunggu jawaban "+whoWaits+"...";
   var startMs=Date.now();
   var seen={};
   var gotAny=false;
@@ -858,8 +774,8 @@ async function handleLiveQuestion(q){
     if(state.ended) break;
     var elapsed=Math.floor((Date.now()-startMs)/1000);
     if(!gotAny){
-      $("liveWaitingText").textContent="Menunggu jawaban Budi atau Agent 2... Sudah "+elapsed+" detik dari 90 detik. Pastikan Budi dan Agent 2 sudah diberi tahu untuk memantau meeting ini.";
-      $("speakingStatus").textContent="Menunggu jawaban Budi atau Agent 2... ("+elapsed+" detik)";
+      $("liveWaitingText").textContent="Menunggu jawaban "+whoWaits+"... Sudah "+elapsed+" detik dari 90 detik. Pastikan yang kamu panggil sudah diberi tahu untuk memantau meeting ini.";
+      $("speakingStatus").textContent="Menunggu jawaban "+whoWaits+"... ("+elapsed+" detik)";
     } else {
       $("liveWaitingText").textContent="Sudah ada jawaban live. Halaman memberi jeda singkat untuk tambahan dari agen lain. Klik Lanjut meeting untuk langsung lanjut, atau tunggu jeda selesai otomatis.";
     }
@@ -903,14 +819,10 @@ async function handleLiveQuestion(q){
   }
   if(!gotAny){
     if(state.ended) return;
-    $("speakingStatus").textContent="Budi dan Agent 2 belum menjawab dalam 90 detik.";
-    var choice = await waitTimeoutChoice();
+    $("speakingStatus").textContent=whoWaits+" belum menjawab dalam 90 detik.";
+    await waitTimeoutChoice();
     $("liveTimeoutBox").classList.add("hidden");
-    if(choice==="local"){
-      await doLocalAnswer(q);
-    } else {
-      $("speakingStatus").textContent="Pertanyaan dilewati. Silakan lanjut bertanya, tambah action item, atau akhiri meeting.";
-    }
+    $("speakingStatus").textContent="Pertanyaan dilewati. Beri tahu yang kamu panggil di chat Muse untuk ikut meeting, lalu tanyakan lagi, atau akhiri meeting.";
     return;
   }
   $("speakingStatus").textContent="Jawaban live selesai dibacakan. Silakan lanjut bertanya atau akhiri meeting.";
@@ -927,11 +839,9 @@ async function handleQuestion(text, sourceLabel){
     await handleLiveQuestion(q);
     return;
   }
-  if(state.liveMode && !canLive){
-    showAlert("liveAlert","warn","Mode Live tidak bisa dipakai untuk pertanyaan ini karena syaratnya belum lengkap. Jawaban berikut adalah jawaban lokal dan ditandai sebagai jawaban lokal.");
-    if(typeof updateLiveUI==="function"){ updateLiveUI(); }
-  }
-  await doLocalAnswer(q);
+  showAlert("liveAlert","warn","Pertanyaanmu tercatat di transkrip, tetapi belum terkirim ke Budi dan Agent 2 karena Mode Live belum aktif. Masuk Supabase, mulai meeting, lalu aktifkan Mode Live, dan tanyakan lagi supaya yang kamu panggil bisa menjawab.");
+  if(typeof updateLiveUI==="function"){ updateLiveUI(); }
+  $("speakingStatus").textContent="Mode Live belum aktif, jadi pertanyaan ini belum sampai ke Budi dan Agent 2. Aktifkan Mode Live dulu, lalu tanyakan lagi.";
 }
 $("askBtn").addEventListener("click", function(){
   var v=$("questionInput").value; $("questionInput").value="";
@@ -944,7 +854,7 @@ $("liveToggleBtn").addEventListener("click", async function(){
     state.liveContinueRequested=true;
     stopLivePolling();
     updateLiveUI();
-    $("speakingStatus").textContent="Mode Live dinonaktifkan. Pertanyaan berikutnya akan dijawab persona lokal dengan label jawaban lokal.";
+    $("speakingStatus").textContent="Mode Live dinonaktifkan. Budi dan Agent 2 tidak bisa menerima pertanyaan sampai Mode Live diaktifkan lagi.";
     return;
   }
   if(!sb){ showAlert("liveAlert","err","Mode Live belum bisa diaktifkan karena library Supabase gagal dimuat. Meeting lokal tetap berjalan."); return; }
@@ -963,9 +873,6 @@ $("liveToggleBtn").addEventListener("click", async function(){
 $("liveContinueBtn").addEventListener("click", function(){
   state.liveContinueRequested=true;
   $("speakingStatus").textContent="Penantian live dihentikan oleh Erza. Jawaban yang sudah masuk tetap dibacakan sampai selesai, lalu meeting lanjut.";
-});
-$("liveLocalBtn").addEventListener("click", function(){
-  if(state.liveTimeoutResolve){ var r=state.liveTimeoutResolve; state.liveTimeoutResolve=null; r("local"); }
 });
 $("liveSkipBtn").addEventListener("click", function(){
   if(state.liveTimeoutResolve){ var r2=state.liveTimeoutResolve; state.liveTimeoutResolve=null; r2("skip"); }
@@ -990,7 +897,7 @@ $("speakBtn").addEventListener("click", function(){
   if(window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} setSpeaking(null); }
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){
-    showAlert("deviceAlert","err","API pengenalan suara tidak tersedia di browser ini. SpeechRecognition hanya tersedia di Chrome. Kamu tetap bisa mengetik pertanyaan di kolom Tanya Tim."); return;
+    showAlert("deviceAlert","err","API pengenalan suara tidak tersedia di browser ini. SpeechRecognition hanya tersedia di Chrome. Kamu tetap bisa mengetik pertanyaan di kolom pertanyaan."); return;
   }
   if(state.isListening && state.recognition){ try{ state.recognition.stop(); }catch(e){} return; }
   try{
@@ -1012,7 +919,7 @@ $("speakBtn").addEventListener("click", function(){
       else if(ev.error==="audio-capture"){ msg="Mikrofon tidak ditemukan atau tidak bisa ditangkap. Tidak ada perangkat mic yang tersedia, atau mic sedang dipakai aplikasi lain. Periksa perangkat mic kamu lalu coba lagi."; }
       else if(ev.error==="network"){ msg="Pengenalan suara gagal karena jaringan. Layanan suara Chrome butuh koneksi internet. Periksa koneksi lalu coba lagi, atau ketik pertanyaanmu."; }
       else if(ev.error==="no-speech"){ msg="Tidak ada suara yang terdengar. Klik Mulai Bicara lagi dan bicara lebih dekat ke mikrofon."; }
-      else { msg="Pengenalan suara gagal: "+ev.error+". Kamu tetap bisa mengetik pertanyaan di kolom Tanya Tim."; }
+      else { msg="Pengenalan suara gagal: "+ev.error+". Kamu tetap bisa mengetik pertanyaan di kolom pertanyaan."; }
       if(ev.error!=="aborted"){ showAlert("deviceAlert","err",msg); }
     };
     rec.onend=function(){ state.isListening=false; $("speakBtn").textContent="Mulai Bicara"; $("erzaMic").textContent="Mic mati"; };
@@ -1025,7 +932,7 @@ $("speakBtn").addEventListener("click", function(){
 /* Action items */
 function renderAI(){
   var ul=$("aiList");
-  if(!state.actionItems.length){ ul.innerHTML='<li><span>Belum ada action item tambahan. Kamu bisa menambahkannya di atas, atau action item akan diringkas dari laporan saat notulen dibuat.</span></li>'; return; }
+  if(!state.actionItems.length){ ul.innerHTML='<li><span>Belum ada action item tambahan. Tambahkan lewat formulir di atas selama meeting berjalan.</span></li>'; return; }
   ul.innerHTML="";
   state.actionItems.forEach(function(it, idx){
     var li=document.createElement("li");
@@ -1051,26 +958,17 @@ function buildMinutes(){
   lines.push("NOTULEN MEETING MANDIRI");
   lines.push("Waktu mulai: "+startStr);
   lines.push("Waktu selesai: "+endStr);
-  lines.push("Peserta: Erza (Kamu), Budi (Manajer), Agent 2 (Peserta Live via Supabase), Sari (Sales), Dimas (Konten), Raka (Riset), Nadia (Admin)");
-  lines.push("Sumber data laporan: Snapshot Kantor AI per 2 Des 2026 (status bisa berubah setelah tanggal snapshot)");
+  lines.push("Peserta: Erza (Kamu), Budi (Live via Supabase), Agent 2 (Live via Supabase)");
   lines.push("");
   lines.push("RINGKASAN:");
-  lines.push("- Total tugas antrian pada snapshot: 5 tugas, 2 prioritas tinggi.");
-  lines.push("- Tenggat terdekat: 15 Des 2026, Hapus klip Samsung sebelum 15 Des 2026 (Nadia, Clipping).");
-  lines.push("- Prospek tahap Balasan: Sushi NIKA PIK, Toko Mas Dinar, Yassalam Resto, Diral Motor.");
-  lines.push("- Prospek tahap Pitch belum membalas: 5 bisnis Jogja, 5 coffee shop Solo.");
-  lines.push("- Prospek Ditolak (tidak di-follow up): Manara Bistro, Doeloerkoe Homestay.");
+  lines.push("- Meeting bertiga yang dimulai dan dipimpin oleh Erza; Budi dan Agent 2 menjawab pertanyaan yang ditujukan kepada mereka lewat Mode Live.");
+  lines.push("- Isi pembahasan selengkapnya tercatat pada transkrip di bawah.");
   lines.push("");
   lines.push("ACTION ITEM:");
   if(state.actionItems.length){
     state.actionItems.forEach(function(it,i){ lines.push((i+1)+". "+it.task+" - "+it.owner); });
   } else {
-    lines.push("- Follow up Toko Mas Dinar - Sari (prioritas tinggi, dari laporan)");
-    lines.push("- Hapus klip Samsung sebelum 15 Des 2026 - Nadia (prioritas tinggi)");
-    lines.push("- Posting carousel C3 WebGampang - Dimas");
-    lines.push("- Buat repo GitHub KODA Supply - Raka");
-    lines.push("- Tandai Key event GA4 setelah data mengalir - Nadia");
-    lines.push("(Daftar di atas adalah ringkasan tugas antrian snapshot karena belum ada action item manual yang ditambahkan.)");
+    lines.push("(Belum ada action item yang ditambahkan selama meeting ini.)");
   }
   lines.push("");
   lines.push("TRANSKRIP:");
